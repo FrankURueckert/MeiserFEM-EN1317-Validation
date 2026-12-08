@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeiserFEM · DIN EN 1317 Crash-Validierung vs. YouTube (TB11 – TB81)</title>
+  <meta name="description" content="LS-DYNA Double-Precision Pure-Quad Crash-Validierung nach DIN EN 1317-2 (TB11 Opel Corsa B, TB32 BMW 525i E39, TB42 Renault Midlum, TB51 Volvo B10R-59, TB81 MAN TGA 38 t) im direkten Vergleich mit realen YouTube-Crashtests.">
+  <link rel="icon" type="image/png" href="media/images/MeiserIcon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B192C;
+      --navy-2: #12263F;
+      --slate: #1E3E62;
+      --orange: #E65100;
+      --orange-lt: #FFF3EB;
+      --blue: #0284C7;
+      --teal: #0F766E;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+      --red: #B91C1C;
+      --bg: #F3F5F8;
+      --card: #FFFFFF;
+      --border: #DDE3EC;
+      --txt: #0F172A;
+      --muted: #475569;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(11, 25, 44, .055), 0 1px 2px rgba(11, 25, 44, .04);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--txt); line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', 'Consolas', monospace; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Sticky Navbar */
+    .topbar {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(11, 25, 44, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--orange);
+      color: #fff;
+    }
+    .topbar-inner {
+      max-width: 1440px; margin: 0 auto; padding: 0 24px;
+      height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: #fff; font-weight: 800; letter-spacing: -.01em; font-size: 16px; text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 6px; background: #fff; padding: 2px; }
+    .brand small { font-weight: 500; color: #94A3B8; font-size: 12px; display: block; line-height: 1.1; }
+    .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-links a {
+      color: #CBD5E1; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 7px;
+      transition: background .15s, color .15s; text-decoration: none;
+    }
+    .nav-links a:hover { background: rgba(255,255,255,.10); color: #fff; }
+    .nav-links a.nav-cta { background: var(--orange); color: #fff; }
+    .nav-links a.nav-cta:hover { background: #CC4700; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #071220 0%, #0B192C 52%, #173150 100%);
+      color: #fff; padding: 54px 24px 48px; position: relative; overflow: hidden;
+      border-bottom: 1px solid #1E3E62;
+    }
+    .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+    .hero-inner { max-width: 1440px; margin: 0 auto; position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(230,81,0,.18); border: 1px solid rgba(230,81,0,.55);
+      color: #FDBA74; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 12px; font-size: clamp(28px, 3.8vw, 44px); font-weight: 800; letter-spacing: -.025em; line-height: 1.12; max-width: 960px; }
+    .hero h1 span { color: #FB923C; }
+    .hero p.lead { margin: 0 0 28px; color: #CBD5E1; font-size: 16px; max-width: 840px; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+    }
+    .h-stat {
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 10px; padding: 14px 16px; backdrop-filter: blur(4px);
+    }
+    .h-stat .val { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; color: #fff; line-height: 1.15; }
+    .h-stat .val.ok { color: #86EFAC; }
+    .h-stat .val.amber { color: #FDBA74; }
+    .h-stat .lbl { font-size: 12px; color: #94A3B8; margin-top: 4px; font-weight: 500; }
+
+    /* Sections */
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 48px 0 12px; }
+    .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .sec-head h2 { margin: 0; font-size: 25px; font-weight: 800; color: var(--navy); letter-spacing: -.02em; }
+    .sec-head p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; max-width: 780px; }
+
+    /* Filter Chips */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+    .f-btn {
+      background: #fff; border: 1px solid var(--border); color: var(--txt);
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+      transition: all .15s;
+    }
+    .f-btn:hover { border-color: var(--slate); }
+    .f-btn.is-active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .f-btn.f-toggle { margin-left: auto; background: var(--orange-lt); border-color: #FDBA74; color: #9A3412; }
+
+    /* Crash-vs-YouTube Cards */
+    .crash-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px; margin-bottom: 24px;
+    }
+    .crash-card--featured { border-left: 4px solid var(--orange); }
+    .crash-card.is-hidden { display: none; }
+    .cc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cc-title-wrap h3 { margin: 6px 0 2px; font-size: 20px; font-weight: 800; color: var(--navy); letter-spacing: -.015em; }
+    .cc-spec { margin: 0; font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 5px; color: #fff; }
+    .badge-orange { background: var(--orange); }
+    .badge-blue { background: var(--blue); }
+    .badge-teal { background: var(--teal); }
+    .badge-red { background: var(--red); }
+    .badge-green { background: var(--green); }
+    .badge-slate { background: var(--slate); }
+
+    .speed-ctrl { display: inline-flex; align-items: center; gap: 4px; background: #F1F5F9; padding: 4px 6px; border-radius: 8px; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .spd-btn { border: 0; background: transparent; padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .spd-btn.is-active { background: var(--navy); color: #fff; }
+
+    .cc-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .cc-split { grid-template-columns: 1fr; } }
+    .cc-col { display: flex; flex-direction: column; min-width: 0; }
+    .col-label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; letter-spacing: .05em; padding: 6px 11px;
+      border-radius: 7px 7px 0 0; color: #fff;
+    }
+    .col-label--fem { background: var(--navy); }
+    .col-label--yt { background: #1F2937; }
+    .yt-ext { color: #FCA5A5; font-weight: 600; font-size: 11.5px; text-transform: none; letter-spacing: 0; }
+
+    .media-stage {
+      position: relative; aspect-ratio: 16 / 9; background: #0F172A;
+      overflow: hidden; border: 1px solid #CBD5E1; border-top: 0;
+    }
+    .m-pane { display: none; width: 100%; height: 100%; position: relative; }
+    .m-pane.is-active { display: block; }
+    .m-pane video, .m-pane img, .yt-facade img, .yt-facade iframe {
+      width: 100%; height: 100%; object-fit: cover; display: block; border: 0;
+    }
+    .m-pane img.zoomable { object-fit: contain; background: #E2E8F0; cursor: zoom-in; }
+    .zoom-hint {
+      position: absolute; right: 10px; bottom: 10px; background: rgba(11,25,44,.78); color: #fff;
+      font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; pointer-events: none;
+    }
+
+    .m-tabs, .yt-switch {
+      display: flex; gap: 5px; flex-wrap: wrap; padding: 8px; background: #F8FAFC;
+      border: 1px solid var(--border); border-top: 0; border-radius: 0 0 8px 8px;
+    }
+    .m-tab, .yt-pill {
+      border: 1px solid #CBD5E1; background: #fff; color: var(--txt);
+      font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+      transition: all .12s;
+    }
+    .m-tab:hover, .yt-pill:hover { border-color: var(--navy); }
+    .m-tab.is-active { background: var(--orange); border-color: var(--orange); color: #fff; }
+    .yt-pill.is-active { background: #B91C1C; border-color: #B91C1C; color: #fff; }
+    .yt-single-lbl { font-size: 12px; font-weight: 600; color: var(--muted); padding: 4px 4px; }
+
+    /* YouTube Privacy Facade */
+    .yt-facade { width: 100%; height: 100%; position: relative; cursor: pointer; }
+    .yt-overlay {
+      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.68) 0%, rgba(0,0,0,.18) 55%, rgba(0,0,0,.12) 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      transition: background .2s;
+    }
+    .yt-facade:hover .yt-overlay { background: rgba(0,0,0,.28); }
+    .yt-play { border: 0; background: transparent; cursor: pointer; transform: scale(1); transition: transform .15s; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+    .yt-facade:hover .yt-play { transform: scale(1.08); }
+    .yt-cap {
+      position: absolute; bottom: 10px; left: 12px; right: 12px; color: #F1F5F9;
+      font-size: 12px; font-weight: 600; text-shadow: 0 1px 4px rgba(0,0,0,.8);
+    }
+
+    .cc-kpis { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .kpi-pill {
+      background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 11px; display: flex; flex-direction: column; min-width: 128px; flex: 1 1 140px;
+    }
+    .kpi-pill--ok { background: #F0FDF4; border-color: #BBF7D0; }
+    .kpi-pill--warn { background: #FFFBEB; border-color: #FDE68A; }
+    .kpi-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+    .kpi-v { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; color: var(--navy); margin-top: 1px; }
+    .kpi-pill--ok .kpi-v { color: var(--green); }
+    .kpi-pill--warn .kpi-v { color: var(--amber); }
+    .cc-note { margin: 12px 0 0; font-size: 13.8px; color: #334155; background: #F8FAFC; padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--slate); }
+    .cc-note code { background: #E2E8F0; padding: 1px 5px; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+    /* Interactive Before/After Split Slider */
+    .ba-shell { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+    .ba-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+    .ba-btn { border: 1px solid var(--border); background: #F8FAFC; padding: 7px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--navy); }
+    .ba-btn.is-active { background: var(--orange); color: #fff; border-color: var(--orange); }
+    .ba-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1020px) { .ba-grid { grid-template-columns: 1fr; } }
+    .ba-stage {
+      position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 9px;
+      border: 1px solid #CBD5E1; user-select: none; touch-action: none; cursor: ew-resize; background: #94A3B8;
+    }
+    .ba-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .ba-after-wrap { position: absolute; inset: 0; clip-path: inset(0 0 0 50%); }
+    .ba-handle {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #fff;
+      box-shadow: 0 0 12px rgba(0,0,0,.55); transform: translateX(-50%); pointer-events: none;
+    }
+    .ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 40px; height: 40px; border-radius: 50%; background: var(--orange); color: #fff;
+      border: 3px solid #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.35);
+    }
+    .ba-tag {
+      position: absolute; top: 12px; padding: 5px 10px; border-radius: 6px; font-size: 11.5px;
+      font-weight: 800; color: #fff; letter-spacing: .04em; pointer-events: none;
+    }
+    .ba-tag--l { left: 12px; background: rgba(185, 28, 28, .92); }
+    .ba-tag--r { right: 12px; background: rgba(21, 128, 61, .92); }
+    .ba-meta { margin: 10px 0 0; font-size: 13px; color: #334155; font-family: 'JetBrains Mono', monospace; background: #F1F5F9; padding: 9px 12px; border-radius: 7px; }
+
+    .fix-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+    @media (max-width: 760px) { .fix-list { grid-template-columns: 1fr; } }
+    .fix-item { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; font-size: 13px; }
+    .fix-item strong { color: var(--navy); display: block; margin-bottom: 2px; }
+
+    /* Mesh Gallery */
+    .mesh-group { margin-bottom: 26px; }
+    .mesh-group.is-hidden { display: none; }
+    .mg-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .mg-head h4 { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); }
+    .mg-head p { margin: 0; font-size: 12px; color: var(--muted); }
+    .mesh-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .mesh-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .mesh-grid { grid-template-columns: 1fr; } }
+    .mesh-card, .dash-card {
+      margin: 0; background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; box-shadow: var(--shadow); transition: transform .15s;
+    }
+    .mesh-card:hover, .dash-card:hover { transform: translateY(-2px); }
+    .mesh-img-wrap { position: relative; aspect-ratio: 16 / 10; background: #E5E9F0; overflow: hidden; cursor: zoom-in; }
+    .dash-card .mesh-img-wrap { aspect-ratio: 16 / 9; background: #F8FAFC; }
+    .mesh-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dash-card .mesh-img-wrap img { object-fit: contain; }
+    .mesh-card figcaption, .dash-card figcaption { padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+    .mesh-card figcaption strong { display: block; color: var(--navy); font-size: 13px; margin-bottom: 2px; }
+    .dash-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 18px; }
+    @media (max-width: 880px) { .dash-grid { grid-template-columns: 1fr; } }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; font-size: 12.7px; }
+    th { background: var(--navy); color: #fff; font-weight: 700; text-align: left; padding: 10px 11px; white-space: nowrap; font-size: 11.8px; letter-spacing: .02em; }
+    td { padding: 9px 11px; border-bottom: 1px solid #E2E8F0; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #F8FAFC; }
+    tr.row-ref td { background: #F0FDF4; }
+    td.num { text-align: right; white-space: nowrap; }
+    .ok-txt { color: var(--green); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 11px; }
+    .tag { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tag-ok { background: var(--green-bg); color: var(--green); }
+    .tag-warn { background: var(--amber-bg); color: var(--amber); }
+    .tag-slate { background: #E2E8F0; color: #334155; }
+    .cls-chip { display: inline-block; padding: 2px 7px; border-radius: 5px; font-weight: 800; font-size: 11px; color: #fff; font-family: 'JetBrains Mono', monospace; }
+    .cls-tb11 { background: var(--green); }
+    .cls-tb32 { background: var(--orange); }
+    .cls-tb42 { background: var(--teal); }
+    .cls-tb51 { background: var(--blue); }
+    .cls-tb81 { background: var(--red); }
+
+    /* Plates Grid */
+    .plate-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 960px) { .plate-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .plate-grid { grid-template-columns: 1fr; } }
+
+    /* Search */
+    .search-input {
+      padding: 8px 13px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px;
+      min-width: 240px; outline: none; background: #fff;
+    }
+    .search-input:focus { border-color: var(--orange); }
+
+    /* Notes Box */
+    .honest-box {
+      background: #FFFBEB; border: 1px solid #FDE68A; border-left: 4px solid var(--amber);
+      border-radius: 10px; padding: 16px 20px; margin-top: 20px; font-size: 13.5px; color: #451A03;
+    }
+    .honest-box ul { margin: 8px 0 0; padding-left: 20px; }
+    .honest-box li { margin-bottom: 4px; }
+
+    /* Fullscreen Lightbox */
+    .lb {
+      position: fixed; inset: 0; z-index: 200; background: rgba(7, 15, 27, .94);
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+    }
+    .lb.is-open { display: flex; }
+    .lb img { max-width: 94vw; max-height: 82vh; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.65); background: #fff; }
+    .lb-cap { color: #E2E8F0; font-size: 14px; margin-top: 12px; text-align: center; max-width: 85vw; }
+    .lb-btn {
+      position: fixed; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25);
+      border-radius: 50%; width: 44px; height: 44px; font-size: 20px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-btn:hover { background: var(--orange); border-color: var(--orange); }
+    .lb-close { top: 18px; right: 20px; }
+    .lb-prev { left: 18px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 18px; top: 50%; transform: translateY(-50%); }
+
+    /* Footer */
+    footer {
+      margin-top: 56px; background: var(--navy); color: #94A3B8;
+      border-top: 3px solid var(--orange); padding: 30px 24px; font-size: 13px;
+    }
+    .foot-inner { max-width: 1440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    footer a { color: #FDBA74; }
+  </style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <img src="media/images/MeiserIcon.png" alt="MeiserFEM Logo">
+      <span>MeiserFEM <small>DIN EN 1317 · Phase-2 Validierung (v0002)</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#crashes">Crash vs. YouTube</a>
+      <a href="#before-after">Vorher / Nachher</a>
+      <a href="#meshes">Pure-Quad Gitter</a>
+      <a href="#telemetry">Telemetrie</a>
+      <a href="#materials">Stoffwerte</a>
+      <a href="#plates">Tafeln</a>
+      <a href="#catalog">YouTube-Katalog (30)</a>
+      <a class="nav-cta" href="https://frankurueckert.github.io/MeiserFEM-Crash-Movies/" target="_blank" rel="noopener">Corsa HD-Filme ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">● ANSYS LS-DYNA R14.1.1 DP · 100 % Pure-Quad · Stand 08.12.2026</div>
+    <h1>DIN EN 1317 Fahrzeug-Flotte im <span>direkten Crash-Vergleich</span></h1>
+    <p class="lead">
+      Alle fünf Prüfklassen — <strong>TB11 Opel Corsa B</strong>, <strong>TB32 BMW 525i E39</strong>,
+      <strong>TB42 Renault Midlum 10 t</strong>, <strong>TB51 Volvo B10R-59 13 t</strong> und
+      <strong>TB81 MAN TGA 38 t</strong> — als kalibrierte <code>v0002</code>-Modelle mit
+      laufenden <code>d3plot</code>-Crash-Animationen direkt neben den realen YouTube-Prüfstandsvideos,
+      vollständiger Pure-Quad-Gittergalerie, 4-Panel-Telemetrie und realem <strong>Meiser Rail 4.0</strong>-Anprall.
+    </p>
+    <div class="hero-stats">
+      <div class="h-stat"><div class="val ok">7 / 7</div><div class="lbl">Normal termination · 0 Fehler</div></div>
+      <div class="h-stat"><div class="val ok">−96,9 %</div><div class="lbl">Gegenseiten-Defekte (1.277 → 39)</div></div>
+      <div class="h-stat"><div class="val ok">+0,0 kJ</div><div class="lbl">Negatives Hourglass (HG_min)</div></div>
+      <div class="h-stat"><div class="val">0,999–1,002</div><div class="lbl">Energieverhältnis ER (CEN 16303)</div></div>
+      <div class="h-stat"><div class="val amber">0</div><div class="lbl">Erodierte Stahl-/Alu-/Plankenschalen</div></div>
+      <div class="h-stat"><div class="val">1,875 Mio.</div><div class="lbl">Explizite DP-Zyklen (2.250 ms)</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. CRASH-TESTS VS YOUTUBE -->
+  <section id="crashes">
+    <div class="sec-head">
+      <div>
+        <h2>1. Crash-Tests im direkten Vergleich mit YouTube-Referenzfilmen</h2>
+        <p>Links läuft unsere echte LS-DYNA-<code>d3plot</code>-Animation (mit Live-Zeitstempel, Geschwindigkeitsregler &amp; Kamera-Umschaltung inkl. <strong>Gegenseiten-Nachweis</strong>); rechts lässt sich das zugehörige reale Prüfstandsvideo direkt abspielen (<code>youtube-nocookie.com</code>).</p>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="crashFilter">
+      <button type="button" class="f-btn is-active" data-filter="ALL">Alle Läufe (8)</button>
+      <button type="button" class="f-btn" data-filter="TB11">TB11 · Corsa B (900 kg)</button>
+      <button type="button" class="f-btn" data-filter="TB32">TB32 · BMW E39 (1,5 t · 4 Läufe)</button>
+      <button type="button" class="f-btn" data-filter="TB42">TB42 · Midlum (10 t)</button>
+      <button type="button" class="f-btn" data-filter="TB51">TB51 · Volvo B10R (13 t)</button>
+      <button type="button" class="f-btn" data-filter="TB81">TB81 · MAN TGA (38 t)</button>
+      <button type="button" class="f-btn f-toggle" id="toggleAllVids">⏸ Alle Animationen pausieren</button>
+    </div>
+
+    
+        <article class="crash-card crash-card--featured" data-cls="TB32">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-blue">NEU · REALE LEITPLANKE</span>
+              <h3>V6 · BMW 525i E39 vs. Meiser Rail 4.0</h3>
+              <p class="cc-spec">110 km/h · 20,0° · 1.500 kg nom. · E⊥ = 81,9 kJ · 400 ms · AISICO #2519 S355-W-Planke (4,0 m Pfosten)</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V6-fem-0"><video class="fem-video" src="media/videos/V6_34.mp4" poster="media/images/p2_V6_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V6-fem-1"><video class="fem-video" src="media/videos/V6_top.mp4" poster="media/images/p2_V6_top_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V6-fem-2"><img class="zoomable" src="media/images/p2_V6_opp34_end.webp" alt="V6 Gegenseite (400 ms): Dach, Türen &amp; Heck makellos glatt" data-cap="V6 Gegenseite (400 ms): Dach, Türen &amp; Heck makellos glatt" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V6-fem-3"><img class="zoomable" src="media/images/p2_V6_34_end.webp" alt="V6 Endzustand (400 ms): Hauben-Zeltfaltung &amp; gestrecktes S355-Zugband (0 Stoßbrüche!)" data-cap="V6 Endzustand (400 ms): Hauben-Zeltfaltung &amp; gestrecktes S355-Zugband (0 Stoßbrüche!)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V6-fem-4"><img class="zoomable" src="media/images/dash_V6.webp" alt="V6 4-Panel-Telemetrie: RCFORC, Impuls 102,9 %, ASI 1,35 (B), D_m = 2.579 mm" data-cap="V6 4-Panel-Telemetrie: RCFORC, Impuls 102,9 %, ASI 1,35 (B), D_m = 2.579 mm" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V6-fem-5"><img class="zoomable" src="media/images/CMP_TB32_EN1317_vs_YouTube.webp" alt="Direkter 1920×1080 Vergleich: CTS BMW E34 vs. V2 &amp; V6 Meiser Rail 4.0" data-cap="Direkter 1920×1080 Vergleich: CTS BMW E34 vs. V2 &amp; V6 Meiser Rail 4.0" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V6-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V6-fem-1">▶ Draufsicht</button><button type="button" class="m-tab" data-target="V6-fem-2">✓ Gegenseite</button><button type="button" class="m-tab" data-target="V6-fem-3">Anprall-Ende</button><button type="button" class="m-tab" data-target="V6-fem-4">Dashboard</button><button type="button" class="m-tab" data-target="V6-fem-5">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V6-ytext" href="https://www.youtube.com/watch?v=fEbisfCCZcU" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V6-yt" data-vid="fEbisfCCZcU" data-title="CTS BMW E34 TB32 (Lauf A · Overhead)">
+                  <img src="media/images/yt_tb32_cts_a.webp" alt="CTS BMW E34 TB32 (Lauf A · Overhead)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">crashtest-service.com (CTS) · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V6" data-vid="fEbisfCCZcU" data-thumb="media/images/yt_tb32_cts_a.webp" data-title="CTS BMW E34 TB32 (Lauf A · Overhead)" data-ch="crashtest-service.com (CTS)">🎬 CTS BMW E34 TB32 (Lauf A · Overhead)</button><button type="button" class="yt-pill" data-card="V6" data-vid="6iRnWrZ_juU" data-thumb="media/images/yt_tb32_cts_b.webp" data-title="CTS BMW E34 TB32 (Lauf B · Front)" data-ch="crashtest-service.com (CTS)">🎬 CTS BMW E34 TB32 (Lauf B · Front)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (0 Err)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0018</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">HG_min</span><span class="kpi-v">+0,0 kJ</span></div><div class="kpi-pill kpi-pill--warn"><span class="kpi-k">Durchbiegung D_m</span><span class="kpi-v">2.579 mm (~W8)</span></div><div class="kpi-pill kpi-pill--std"><span class="kpi-k">F_y CFC60 / Impuls</span><span class="kpi-v">94 kN · 102,9 %</span></div><div class="kpi-pill kpi-pill--warn"><span class="kpi-k">ASI / THIV</span><span class="kpi-v">1,35 (B) · 40,3 km/h</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gegenseite &gt;5 %</span><span class="kpi-v">85 Quads</span></div></div>
+          <p class="cc-note">Erstmaliger Full-Vehicle-Crash des neuen Pure-Quad BMW 525i E39 (<code>v0002</code>) gegen die real kalibrierte <strong>AISICO #2519 Meiser Rail 4.0</strong> (15.720 Schalen, 337 Boden-/Schraubenbalken, 4,0 m Pfostenabstand). Bei <strong>2,02× höherer Querenergie</strong> als TB11 (81,9 vs. 40,6 kJ) knickt Pfosten 0 bei 65–93 ms um; das durchgehende S355-Zugband fängt den 1,5-t-BMW <strong>ohne einzigen Stoßbruch</strong> ab (ε_pl,max = 46,5 %). Durch das weite 4-m-Feld entsteht reales <strong>Pocketing</strong> (ψ = +86,8°, v_end = 0,6 km/h) — im Vergleich zum gleitenden CTS-BMW-E34-Video belegt dies exakt den Nutzen eines engeren <strong>2,0-m-Pfostenabstands</strong> für N2/TB32.</p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB32">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-orange">EN 1317-2 · TB32</span>
+              <h3>V2 · BMW 525i E39 — 20° Barriere (H = 0,90 m)</h3>
+              <p class="cc-spec">110 km/h · 20,0° · E⊥ = 81,9 kJ · 260 ms · 216.667 Zyklen · Doppelimpuls + Tail-Slap</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V2-fem-0"><video class="fem-video" src="media/videos/V2_34.mp4" poster="media/images/p2_V2_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V2-fem-1"><video class="fem-video" src="media/videos/V2_top.mp4" poster="media/images/p2_V2_top_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V2-fem-2"><img class="zoomable" src="media/images/p2_V2_opp34_end.webp" alt="V2 Gegenseite (+Y): 24 statt 567 Quads &gt;5 % (-95,8 %!) — Dach &amp; linke Türen makellos!" data-cap="V2 Gegenseite (+Y): 24 statt 567 Quads &gt;5 % (-95,8 %!) — Dach &amp; linke Türen makellos!" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V2-fem-3"><img class="zoomable" src="media/images/dash_V2.webp" alt="V2 Telemetrie: Front 285 kN + Heck-Tail-Slap 381 kN @ 119 ms, ASI 1,40 (B)" data-cap="V2 Telemetrie: Front 285 kN + Heck-Tail-Slap 381 kN @ 119 ms, ASI 1,40 (B)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V2-fem-4"><img class="zoomable" src="media/images/CMP_TB32_EN1317_vs_YouTube.webp" alt="Side-by-Side Vergleich mit CTS BMW E34 TB32" data-cap="Side-by-Side Vergleich mit CTS BMW E34 TB32" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V2-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V2-fem-1">▶ Draufsicht</button><button type="button" class="m-tab" data-target="V2-fem-2">✓ Gegenseite</button><button type="button" class="m-tab" data-target="V2-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V2-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V2-ytext" href="https://www.youtube.com/watch?v=6iRnWrZ_juU" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V2-yt" data-vid="6iRnWrZ_juU" data-title="CTS BMW E34 TB32 (Front-Lauf B)">
+                  <img src="media/images/yt_tb32_cts_b.webp" alt="CTS BMW E34 TB32 (Front-Lauf B)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">crashtest-service.com (CTS) · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V2" data-vid="6iRnWrZ_juU" data-thumb="media/images/yt_tb32_cts_b.webp" data-title="CTS BMW E34 TB32 (Front-Lauf B)" data-ch="crashtest-service.com (CTS)">🎬 CTS BMW E34 TB32 (Front-Lauf B)</button><button type="button" class="yt-pill" data-card="V2" data-vid="fEbisfCCZcU" data-thumb="media/images/yt_tb32_cts_a.webp" data-title="CTS BMW E34 TB32 (Overhead A)" data-ch="crashtest-service.com (CTS)">🎬 CTS BMW E34 TB32 (Overhead A)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (0 Err)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0006</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">HG_min</span><span class="kpi-v">+0,0 kJ</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">F_CFC60 / Impuls</span><span class="kpi-v">381 kN · 115,0 %</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gieren / Ausfahrt</span><span class="kpi-v">+21,0° · +3,5° frei</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">ASI / THIV</span><span class="kpi-v">1,40 (B) · 25,1 km/h</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gegenseite &gt;5 %</span><span class="kpi-v">24 (v1: 567 · −95,8 %)</span></div></div>
+          <p class="cc-note">Lehrbuchhafter <strong>Doppelimpuls</strong> an starrer 0,90-m-Barriere: ① Frontstoß (~285 kN, 0–60 ms) dreht den E39 parallel, ② <strong>Heck-Tail-Slap (381 kN, 112–155 ms)</strong> leitet die saubere Ausfahrt mit <strong>+3,5° weg von der Barriere</strong> (v_end = 94,9 km/h) ein — exakt deckungsgleich mit der CTS-Draufsicht. Gegenseite von <code>567</code> auf <strong>24 Quads (−95,8 %)</strong> gesenkt!</p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB32">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-orange">EURO NCAP 1998 (4★)</span>
+              <h3>V1b · BMW 525i E39 — 40 % Offset-Front (64 km/h)</h3>
+              <p class="cc-spec">64 km/h · 90° · 40 % Fahrerseite (+Y) · 130 ms · 108.334 Zyklen · IIHS / Euro NCAP</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V1b-fem-0"><video class="fem-video" src="media/videos/V1b_34.mp4" poster="media/images/p2_V1b_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V1b-fem-1"><video class="fem-video" src="media/videos/V1b_top.mp4" poster="media/images/p2_V1b_top_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V1b-fem-2"><img class="zoomable" src="media/images/p2_V1b_opp34_end.webp" alt="V1b unverformte Beifahrerseite (-Y): 53 Quads &gt;5 % (primär Querträger)" data-cap="V1b unverformte Beifahrerseite (-Y): 53 Quads &gt;5 % (primär Querträger)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V1b-fem-3"><img class="zoomable" src="media/images/dash_V1b.webp" alt="V1b 4-Panel-Dashboard: ΔL = 553 mm, Impuls 103,7 %, ψ = +7,1°" data-cap="V1b 4-Panel-Dashboard: ΔL = 553 mm, Impuls 103,7 %, ψ = +7,1°" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V1b-fem-4"><img class="zoomable" src="media/images/CMP_TB32_NCAP_vs_YouTube.webp" alt="Euro NCAP 1998 &amp; Vorher (v0001) vs. V1 / V1b (v0002)" data-cap="Euro NCAP 1998 &amp; Vorher (v0001) vs. V1 / V1b (v0002)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V1b-fem-0">▶ 3/4 Fahrerseite</button><button type="button" class="m-tab" data-target="V1b-fem-1">▶ Draufsicht</button><button type="button" class="m-tab" data-target="V1b-fem-2">✓ Beifahrerseite</button><button type="button" class="m-tab" data-target="V1b-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V1b-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V1b-ytext" href="https://www.youtube.com/watch?v=YVXn7mCjHM8" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V1b-yt" data-vid="YVXn7mCjHM8" data-title="Euro NCAP 1998 BMW 5er E39 (offiziell)">
+                  <img src="media/images/yt_tb32_ncap.webp" alt="Euro NCAP 1998 BMW 5er E39 (offiziell)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">Euro NCAP Official (4★) · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V1b" data-vid="YVXn7mCjHM8" data-thumb="media/images/yt_tb32_ncap.webp" data-title="Euro NCAP 1998 BMW 5er E39 (offiziell)" data-ch="Euro NCAP Official (4★)">🎬 Euro NCAP 1998 BMW 5er E39 (offiziell)</button><button type="button" class="yt-pill" data-card="V1b" data-vid="VZMn3hsAlLY" data-thumb="media/images/yt_tb32_ncap2.webp" data-title="Euro NCAP E39 Archiv-Perspektiven" data-ch="RACEPORT Center">🎬 Euro NCAP E39 Archiv-Perspektiven</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (0 Err)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0003</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">HG_min</span><span class="kpi-v">+0,0 kJ</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Stauchung ΔL</span><span class="kpi-v">553 mm</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gierdrehung ψ</span><span class="kpi-v">+7,1°</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Impuls-Quote</span><span class="kpi-v">103,7 %</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Beifahrer &gt;5 %</span><span class="kpi-v">53 Quads (Erod.: 5 ESG)</span></div></div>
+          <p class="cc-note">Asymmetrischer 40-%-Offset-Anprall auf der Fahrerseite (+Y): Die starre Barriere kerbt exakt an der 40-%-Schnittlinie ein (<strong>ΔL = 553 mm</strong>), das Fahrzeug dreht um <strong>ψ = +7,1°</strong> um die Ecke — während <strong>A-/B-/C-Säule, Dachlinie, alle vier Türen und die gesamte Beifahrerseite</strong> komplett stabil bleiben, passend zur 4-Sterne-Euro-NCAP- und IIHS-„Good“-Bewertung des BMW E39.</p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB32">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-slate">US-NCAP · 90° WAND</span>
+              <h3>V1 · BMW 525i E39 — 90° Vollwand (56 km/h)</h3>
+              <p class="cc-spec">56 km/h · 90° Full-Width Rigid Barrier · 120 ms · 100.000 Zyklen · Stauchungs-Benchmark</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V1-fem-0"><video class="fem-video" src="media/videos/V1_34.mp4" poster="media/images/p2_V1_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V1-fem-1"><img class="zoomable" src="media/images/p2_V1_34_end.webp" alt="V1 (120 ms): Hauben-Zeltfaltung, ΔL = 437 mm, kerzengerade A-Säule" data-cap="V1 (120 ms): Hauben-Zeltfaltung, ΔL = 437 mm, kerzengerade A-Säule" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V1-fem-2"><img class="zoomable" src="media/images/p2_V1_opp34_end.webp" alt="V1 linke Seite: perfekte Symmetrie (ψ = -0,1°, φ = 0,1°)" data-cap="V1 linke Seite: perfekte Symmetrie (ψ = -0,1°, φ = 0,1°)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V1-fem-3"><img class="zoomable" src="media/images/dash_V1.webp" alt="V1 Rechteck-Kraftplateau 700–734 kN, Rebound -3,3 km/h, Impuls 106,3 %" data-cap="V1 Rechteck-Kraftplateau 700–734 kN, Rebound -3,3 km/h, Impuls 106,3 %" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V1-fem-4"><img class="zoomable" src="media/images/CMP_TB32_NCAP_vs_YouTube.webp" alt="Direkter Vorher/Nachher-Vergleich v0001 (345 mm) vs. v0002 (437 mm)" data-cap="Direkter Vorher/Nachher-Vergleich v0001 (345 mm) vs. v0002 (437 mm)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V1-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V1-fem-1">Anprall-Ende</button><button type="button" class="m-tab" data-target="V1-fem-2">Linke Seite</button><button type="button" class="m-tab" data-target="V1-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V1-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V1-ytext" href="https://www.youtube.com/watch?v=YVXn7mCjHM8" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V1-yt" data-vid="YVXn7mCjHM8" data-title="Euro NCAP 1998 BMW 5er E39 (4★)">
+                  <img src="media/images/yt_tb32_ncap.webp" alt="Euro NCAP 1998 BMW 5er E39 (4★)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">Euro NCAP Official · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><span class="yt-single-lbl">🎬 Euro NCAP 1998 BMW 5er E39 (4★)</span></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (0 Err)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0006</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Stauchung ΔL</span><span class="kpi-v">437 mm (v1: 345 · +27 %)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Plateau F_CFC60</span><span class="kpi-v">734 kN (v1: 1.187)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Rückprall v_end</span><span class="kpi-v">−3,3 km/h (Impuls 106,3 %)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Symmetrie ψ / φ</span><span class="kpi-v">−0,1° / 0,1°</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Erodiert</span><span class="kpi-v">3 ESG-Quads (0 Stahl!)</span></div></div>
+          <p class="cc-note">Durch das weichere Abstimmen von Alu-Hilfsrahmen (<code>PID 301</code>: 4,5 → 2,3 mm) und Längsträgern (<code>PID 402</code>: 2,4 → 1,75 mm) entstand ein <strong>ideales Rechteck-Kraftplateau (700–734 kN, −46..−51,8 g)</strong>. Die Frontstauchung stieg um <strong>+27 %</strong> von 345 auf <strong>437 mm</strong> (exakter Impuls 106,3 % ≈ 1 + 3,3/56 = 1,059!), und das in Phase 1 zerknitterte Heck bleibt jetzt vollständig glatt.</p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB42">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-teal">EN 1317-2 · H1 (10 t)</span>
+              <h3>V3 · Renault Midlum 220 dCi (10 t · 15° · H = 0,90 m)</h3>
+              <p class="cc-spec">70 km/h · 15,0° · 10.000 kg nom. · E⊥ = 126,6 kJ · 360 ms · 300.001 Zyklen · 0 erodiert!</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V3-fem-0"><video class="fem-video" src="media/videos/V3_34.mp4" poster="media/images/p2_V3_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V3-fem-1"><video class="fem-video" src="media/videos/V3_rear34.mp4" poster="media/images/p2_V3_rear34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V3-fem-2"><img class="zoomable" src="media/images/p2_V3_opp34_end.webp" alt="V3 linke Fahrerhaus- &amp; Kofferflanke: 9 statt 118 Quads (-92,4 %!)" data-cap="V3 linke Fahrerhaus- &amp; Kofferflanke: 9 statt 118 Quads (-92,4 %!)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V3-fem-3"><img class="zoomable" src="media/images/dash_V3.webp" alt="V3 Zwei-Phasen-Stoß: VA 265 kN + HA-Tail-Slap 581 kN, Impuls 101,1 %" data-cap="V3 Zwei-Phasen-Stoß: VA 265 kN + HA-Tail-Slap 581 kN, Impuls 101,1 %" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V3-fem-4"><img class="zoomable" src="media/images/CMP_TB42_Midlum_vs_YouTube.webp" alt="Vergleich mit CTS Renault Premium TB42 (W4/VI4) &amp; Margaritelli H1" data-cap="Vergleich mit CTS Renault Premium TB42 (W4/VI4) &amp; Margaritelli H1" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V3-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V3-fem-1">▶ Heck 3/4 (VI)</button><button type="button" class="m-tab" data-target="V3-fem-2">✓ Gegenseite</button><button type="button" class="m-tab" data-target="V3-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V3-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V3-ytext" href="https://www.youtube.com/watch?v=b_SbVKGi6IM" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V3-yt" data-vid="b_SbVKGi6IM" data-title="CTS Renault Premium TB42 (W4/VI4)">
+                  <img src="media/images/yt_tb42_cts.webp" alt="CTS Renault Premium TB42 (W4/VI4)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">crashtest-service.com (CTS) · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V3" data-vid="b_SbVKGi6IM" data-thumb="media/images/yt_tb42_cts.webp" data-title="CTS Renault Premium TB42 (W4/VI4)" data-ch="crashtest-service.com (CTS)">🎬 CTS Renault Premium TB42 (W4/VI4)</button><button type="button" class="yt-pill" data-card="V3" data-vid="3xHdFwS2Sl0" data-thumb="media/images/yt_tb42_marg.webp" data-title="Margaritelli H1 TB42 (10 t LKW)" data-ch="Margaritelli Road Safety">🎬 Margaritelli H1 TB42 (10 t LKW)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (v1: Err @ 110 ms)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0001</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">HG_min</span><span class="kpi-v">+0,0 kJ (v1: −900 kJ)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">F_CFC60 / Impuls</span><span class="kpi-v">581 kN · 101,1 %</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Wanken / VI</span><span class="kpi-v">5,3° · 0,56 m (VI1)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">ASI / THIV</span><span class="kpi-v">0,51 (A) · 7,7 km/h</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gegenseite &gt;5 %</span><span class="kpi-v">9 (v1: 118 · −92,4 %) · 0 Erod.</span></div></div>
+          <p class="cc-note">Nach Korrektur der <strong>17,73× überhöhten Dachdichte → 1,00×</strong> und Umstellung auf <code>ELFORM=16 + IHQ=8</code> läuft der 10-t-Midlum die <strong>vollen 360 ms mit 0 erodierten Elementen</strong> (<code>ER = 1,0001</code>)! ① Vorderachs-Stoß (~265 kN) + ② <strong>Hinterachs-Tail-Slap (581 kN @ 265–345 ms)</strong> mit authentischem Koffer-Wanken (5,3°, <code>VI = 0,56 m</code> über der starren 0,90-m-Wand) und <strong>101,1 % Impulserhaltung</strong>.</p>
+        </article>
+        
+        <article class="crash-card crash-card--featured" data-cls="TB51">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-orange">EN 1317-2 · H2 (13 t)</span>
+              <h3>V4 · Volvo B10R-59 Bus (13 t · 560 ms inkl. Tail-Slap!)</h3>
+              <p class="cc-spec">70 km/h · 20,0° · H = 1,05 m · E⊥ = 287,5 kJ · 560 ms · 466.667 Zyklen · 0 Gegenseiten-Defekte!</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V4-fem-0"><video class="fem-video" src="media/videos/V4_34.mp4" poster="media/images/p2_V4_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V4-fem-1"><video class="fem-video" src="media/videos/V4_top.mp4" poster="media/images/p2_V4_top_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V4-fem-2"><img class="zoomable" src="media/images/p2_V4_opp34_end.webp" alt="V4 Gegenseite (560 ms): 0 Quads &gt;5 % (-100 %!) — beide Außenspiegel unversehrt!" data-cap="V4 Gegenseite (560 ms): 0 Quads &gt;5 % (-100 %!) — beide Außenspiegel unversehrt!" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V4-fem-3"><img class="zoomable" src="media/images/dash_V4.webp" alt="V4 Telemetrie: Front 1.280 kN + THD101GD Heckmotor-Tail-Slap 2.435 kN @ 496 ms!" data-cap="V4 Telemetrie: Front 1.280 kN + THD101GD Heckmotor-Tail-Slap 2.435 kN @ 496 ms!" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V4-fem-4"><img class="zoomable" src="media/images/CMP_TB51_VolvoB10R_vs_YouTube.webp" alt="Vergleich mit Metalesa H2 (CIDAUT E10-0758) &amp; CTS MAN-Bus TB51" data-cap="Vergleich mit Metalesa H2 (CIDAUT E10-0758) &amp; CTS MAN-Bus TB51" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V4-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V4-fem-1">▶ Draufsicht</button><button type="button" class="m-tab" data-target="V4-fem-2">✓ Gegenseite</button><button type="button" class="m-tab" data-target="V4-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V4-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V4-ytext" href="https://www.youtube.com/watch?v=60R0CCjhkQk" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V4-yt" data-vid="60R0CCjhkQk" data-title="Metalesa H2 Bus TB51 (CIDAUT E10-0758)">
+                  <img src="media/images/yt_tb51_meta.webp" alt="Metalesa H2 Bus TB51 (CIDAUT E10-0758)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">Metalesa Seguridad Vial · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V4" data-vid="60R0CCjhkQk" data-thumb="media/images/yt_tb51_meta.webp" data-title="Metalesa H2 Bus TB51 (CIDAUT E10-0758)" data-ch="Metalesa Seguridad Vial">🎬 Metalesa H2 Bus TB51 (CIDAUT E10-0758)</button><button type="button" class="yt-pill" data-card="V4" data-vid="XVuatoG26rI" data-thumb="media/images/yt_tb51_cts.webp" data-title="CTS MAN-Bus TB51 (H2/W2)" data-ch="crashtest-service.com (CTS)">🎬 CTS MAN-Bus TB51 (H2/W2)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (560 ms · 0 Err)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">0,9991</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Tail-Slap F_CFC60</span><span class="kpi-v">2.435 kN @ 496 ms</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Impuls-Quote</span><span class="kpi-v">107,8 %</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gieren / Kurs</span><span class="kpi-v">+20,4° · +21,4° frei</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">ASI / THIV</span><span class="kpi-v">0,88 (A) · 8,3 km/h</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gegenseite &gt;5 %</span><span class="kpi-v">0 Quads (v1: 71 · −100 %!)</span></div></div>
+          <p class="cc-note">Vollständig neu aufgebauter <strong>100 % Pure-Quad Volvo B10R-59</strong> (ersetzt den Setra S 315; <code>min_sin = +0,5000</code>, Säffle-Alu-Außenhaut 1,0× + 8-Ring-ECE-R66-Käfig). Über <strong>560 ms</strong> bildet der Lauf den charakteristischen <strong>Heckmotor-Tail-Slap (<code>THD101GD</code>)</strong> ab: ① Front ~1.280 kN → ② <strong>Heck 2.435 kN @ 496 ms</strong> (fast 2× Peak ①!), exakt wie im CIDAUT-Film. <strong>0 erodierte Schalen, 0 Gegenseiten-Quads</strong>, beide Außenspiegel stehen!</p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB81">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-red">EN 1317-2 · H4b-W2 (38 t)</span>
+              <h3>V5 · MAN TGA 18.430 + Auflieger (38 t · 420 ms)</h3>
+              <p class="cc-spec">65 km/h · 20,0° · H = 1,20 m · E⊥ = 724,6 kJ (17,8× TB11!) · 420 ms · 350.001 Zyklen</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="V5-fem-0"><video class="fem-video" src="media/videos/V5_34.mp4" poster="media/images/p2_V5_34_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V5-fem-1"><video class="fem-video" src="media/videos/V5_top.mp4" poster="media/images/p2_V5_top_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="V5-fem-2"><img class="zoomable" src="media/images/p2_V5_opp34_end.webp" alt="V5 linke XLX-Kabine &amp; Plane: 6 statt 521 Quads (-98,8 %!)" data-cap="V5 linke XLX-Kabine &amp; Plane: 6 statt 521 Quads (-98,8 %!)" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V5-fem-3"><img class="zoomable" src="media/images/dash_V5.webp" alt="V5 Telemetrie: Impuls ① VA + ② Königszapfen 2.245 kN @ 157 ms" data-cap="V5 Telemetrie: Impuls ① VA + ② Königszapfen 2.245 kN @ 157 ms" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="V5-fem-4"><img class="zoomable" src="media/images/CMP_TB81_MANTGA_vs_YouTube.webp" alt="Vergleich mit Musilli H120SC (AISICO #2054) &amp; CTS Iveco Stralis TB81" data-cap="Vergleich mit Musilli H120SC (AISICO #2054) &amp; CTS Iveco Stralis TB81" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="V5-fem-0">▶ 3/4 Crash</button><button type="button" class="m-tab" data-target="V5-fem-1">▶ Draufsicht (Δψ)</button><button type="button" class="m-tab" data-target="V5-fem-2">✓ Gegenseite</button><button type="button" class="m-tab" data-target="V5-fem-3">Dashboard</button><button type="button" class="m-tab" data-target="V5-fem-4">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="V5-ytext" href="https://www.youtube.com/watch?v=AU9eWANtEuw" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="V5-yt" data-vid="AU9eWANtEuw" data-title="Musilli H120SC H4b-W2 (AISICO #2054)">
+                  <img src="media/images/yt_tb81_mus.webp" alt="Musilli H120SC H4b-W2 (AISICO #2054)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">PREFABBRICATI MUSILLI · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="V5" data-vid="AU9eWANtEuw" data-thumb="media/images/yt_tb81_mus.webp" data-title="Musilli H120SC H4b-W2 (AISICO #2054)" data-ch="PREFABBRICATI MUSILLI">🎬 Musilli H120SC H4b-W2 (AISICO #2054)</button><button type="button" class="yt-pill" data-card="V5" data-vid="SmNQJKqX4co" data-thumb="media/images/yt_tb81_cts.webp" data-title="CTS Iveco Stralis TB81 (Overhead)" data-ch="crashtest-service.com (CTS)">🎬 CTS Iveco Stralis TB81 (Overhead)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (v1: Err @ 210 ms)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">0,9998</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">HG_min</span><span class="kpi-v">+0,0 kJ (v1: −1.900 kJ)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Impuls ② F_CFC60</span><span class="kpi-v">2.245 kN @ 157 ms</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Königszapfen Δψ</span><span class="kpi-v">3,0° · ψ = +15,3°</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Überhang VI</span><span class="kpi-v">0,90 m (VI3)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Gegenseite &gt;5 %</span><span class="kpi-v">6 (v1: 521 · −98,8 %!)</span></div></div>
+          <p class="cc-note">Höchste EN-1317-Aufhaltestufe <strong>H4b (724,6 kJ Querenergie)</strong> mit doppelter Laufzeit (210 → 420 ms, <code>ER = 0,9998</code>). Deutliche Trennung von <strong>Impuls ① Vorderachse (~290–490 kN)</strong> und <strong>Impuls ② Antriebsachse / Königszapfen (2.245 kN @ 157 ms</strong>, Straßenlast 371 → 899 kN). Sichtbarer Knickwinkel <strong>Δψ = 3,0°</strong>; Gegenseiten-Defekte von <code>521</code> auf <strong>6 Quads (−98,8 %)</strong> gesenkt. <em>(Impuls ③ des Tridem-Hecks folgt bei t ≈ 600–750 ms.)</em></p>
+        </article>
+        
+        <article class="crash-card" data-cls="TB11">
+          <header class="cc-head">
+            <div class="cc-title-wrap">
+              <span class="badge badge-green">BASELINE · AISICO #2519</span>
+              <h3>TB11 · Opel Corsa B vs. Meiser Rail 4.0 (Referenz)</h3>
+              <p class="cc-spec">100,4 km/h · 20,1° · 900 kg nom. · E⊥ = 40,6 kJ · 1.150 ms · Kalibrierter Goldstandard</p>
+            </div>
+            <div class="speed-ctrl" title="Abspielgeschwindigkeit der FEM-Animation">
+              <span>Speed:</span>
+              <button type="button" class="spd-btn" data-rate="0.5">0.5×</button>
+              <button type="button" class="spd-btn is-active" data-rate="1">1×</button>
+              <button type="button" class="spd-btn" data-rate="1.5">1.5×</button>
+            </div>
+          </header>
+
+          <div class="cc-split">
+            <div class="cc-col">
+              <div class="col-label col-label--fem"><span>LS-DYNA DP SIMULATION</span><span class="mono">MeiserFEM · 100 % Quad</span></div>
+              <div class="media-stage"><div class="m-pane is-active" id="TB11-fem-0"><video class="fem-video" src="media/videos/TB11_34.mp4" poster="media/images/TB11_2519_end.webp" controls autoplay muted loop playsinline preload="metadata"></video></div><div class="m-pane" id="TB11-fem-1"><img class="zoomable" src="media/images/TB11_2519_end.webp" alt="Opel Corsa B (v0026) an realer Meiser Rail 4.0 — D_m = 823,8 mm vs. Test ~820 mm" data-cap="Opel Corsa B (v0026) an realer Meiser Rail 4.0 — D_m = 823,8 mm vs. Test ~820 mm" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div><div class="m-pane" id="TB11-fem-2"><img class="zoomable" src="media/images/CMP_TB11_Corsa_vs_YouTube.webp" alt="DTC / bfu Opel Corsa B (2001) &amp; CTS Peugeot 106 vs. AISICO #2519" data-cap="DTC / bfu Opel Corsa B (2001) &amp; CTS Peugeot 106 vs. AISICO #2519" loading="lazy"><span class="zoom-hint">🔍 Vergrößern</span></div></div>
+              <div class="m-tabs"><button type="button" class="m-tab is-active" data-target="TB11-fem-0">▶ 3/4 Rail 4.0</button><button type="button" class="m-tab" data-target="TB11-fem-1">d3plot Peak</button><button type="button" class="m-tab" data-target="TB11-fem-2">Vergleichstafel</button></div>
+            </div>
+
+            <div class="cc-col">
+              <div class="col-label col-label--yt"><span>REALER CRASHTEST (YOUTUBE)</span><a class="yt-ext" id="TB11-ytext" href="https://www.youtube.com/watch?v=PuzE9LbczC0" target="_blank" rel="noopener">Auf YouTube öffnen ↗</a></div>
+              <div class="media-stage">
+                <div class="yt-facade" id="TB11-yt" data-vid="PuzE9LbczC0" data-title="DTC / bfu Opel Corsa B (2001)">
+                  <img src="media/images/yt_tb11_dtc.webp" alt="DTC / bfu Opel Corsa B (2001)" loading="lazy">
+                  <div class="yt-overlay">
+                    <button type="button" class="yt-play" aria-label="YouTube Video laden und abspielen">
+                      <svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg>
+                    </button>
+                    <span class="yt-cap">AXA / DTC Crashtests · Klicken zum Laden (youtube-nocookie)</span>
+                  </div>
+                </div>
+              </div>
+              <div class="yt-switch"><button type="button" class="yt-pill is-active" data-card="TB11" data-vid="PuzE9LbczC0" data-thumb="media/images/yt_tb11_dtc.webp" data-title="DTC / bfu Opel Corsa B (2001)" data-ch="AXA / DTC Crashtests">🎬 DTC / bfu Opel Corsa B (2001)</button><button type="button" class="yt-pill" data-card="TB11" data-vid="aRf0IsLCmWU" data-thumb="media/images/yt_tb11_cts.webp" data-title="CTS Peugeot 106 TB11 (Lauf B)" data-ch="crashtest-service.com (CTS)">🎬 CTS Peugeot 106 TB11 (Lauf B)</button></div>
+            </div>
+          </div>
+
+          <div class="cc-kpis"><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Status</span><span class="kpi-v">NORMAL (1.150 ms)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Energie ER</span><span class="kpi-v">1,0172</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Mass-Scaling</span><span class="kpi-v">0,016 %</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Durchbiegung D_m</span><span class="kpi-v">823,8 mm (Real ~820 mm)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">ASI (EN 1317)</span><span class="kpi-v">0,909 (Klasse A)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">THIV</span><span class="kpi-v">23,4 km/h (≤ 33)</span></div><div class="kpi-pill kpi-pill--ok"><span class="kpi-k">Ausfahrt v_end</span><span class="kpi-v">72,5 km/h</span></div></div>
+          <p class="cc-note">Unveränderte, am akkreditierten Prüfbericht <strong>AISICO #2519 (Meiser Rail 4.0)</strong> validierte Referenz-Baseline (<code>v0026</code>): Exakte Übereinstimmung bei dynamischer Durchbiegung (<code>823,8 mm</code>), Gierwinkel, <code>ASI = 0,909 (Kl. A)</code> und <code>THIV = 23,4 km/h</code>. Lieferte die realen S355-Zugversuchs-Fließkurven und das Schalen-/Dämpfungsrezept für die Phase-2-Kalibrierung aller vier neuen Fahrzeuge.</p>
+        </article>
+        
+  </section>
+
+  <!-- 2. INTERACTIVE BEFORE / AFTER -->
+  <section id="before-after">
+    <div class="sec-head">
+      <div>
+        <h2>2. Interaktiver Vorher / Nachher-Vergleich: Phase 1 (<code>v0001</code>) vs. Phase 2 (<code>v0002</code>)</h2>
+        <p>Ziehe den orangenen Regler nach links/rechts, um die Beseitigung der Gegenseiten-Zerknitterung und des negativen Hourglass-Pumpens direkt zu prüfen.</p>
+      </div>
+    </div>
+
+    <div class="ba-shell">
+      <div class="ba-tabs" id="baTabs"><button type="button" class="ba-btn is-active" data-idx="0">V1 · BMW E39 90° Wand</button><button type="button" class="ba-btn" data-idx="1">V2 · BMW E39 20° (3/4)</button><button type="button" class="ba-btn" data-idx="2">V2 · BMW E39 (Draufsicht)</button><button type="button" class="ba-btn" data-idx="3">V3 · Midlum 10 t (H1)</button><button type="button" class="ba-btn" data-idx="4">V4 · Volvo B10R 13 t (H2)</button><button type="button" class="ba-btn" data-idx="5">V5 · MAN TGA 38 t (H4b)</button></div>
+      <div class="ba-grid">
+        <div>
+          <div class="ba-stage" id="baStage">
+            <img id="baBefore" src="media/images/p1_V1_34_end.webp" alt="Phase 1 v0001">
+            <div class="ba-after-wrap" id="baAfterWrap">
+              <img id="baAfter" src="media/images/p2_V1_34_end.webp" alt="Phase 2 v0002">
+            </div>
+            <span class="ba-tag ba-tag--l">PHASE 1 · v0001</span>
+            <span class="ba-tag ba-tag--r">PHASE 2 · v0002 (ELFORM=16)</span>
+            <div class="ba-handle" id="baHandle"><div class="ba-knob">↔</div></div>
+          </div>
+          <div class="ba-meta" id="baMeta">Phase 1 (v0001): Err 40024 @ 107 ms · ΔL = 345 mm · F60 = 1.187 kN · HG = −210 kJ · Heck stark zerknittert  →  Phase 2 (v0002): NORMAL 120 ms · ΔL = 437 mm (+27 %) · F60 = 734 kN · HG_min = 0,0 kJ · Kabine &amp; Heck glatt!</div>
+        </div>
+        <div>
+          <figure class="dash-card" style="box-shadow:none;">
+            <div class="mesh-img-wrap" style="aspect-ratio:16/6.2;background:#F8FAFC;">
+              <img class="zoomable" src="media/images/CMP_BeforeAfter_v0001_vs_v0002.webp" alt="Quantitative Vorher/Nachher-Grafik" data-cap="Phase 1 (v0001) vs. Phase 2 (v0002): Gegenseiten-Defekte −96,9 %, |HG_min| → 0,0 kJ, doppelte Crashdauer">
+              <span class="zoom-hint">🔍</span>
+            </div>
+            <figcaption><strong>Quantitativer Fortschritt (v0001 → v0002)</strong> — Alle 4 EN-1317-Schräganpralle &amp; Frontalwand</figcaption>
+          </figure>
+          <div class="fix-list">
+            <div class="fix-item"><strong>1. Echte 1,00× Außenhaut-Dichten</strong>Überhöhte Dichten (TB42-Dach <code>17,73×</code>, TB81-B-Säule <code>6,25×</code>, TB32 <code>2,65×</code>, TB51-Spiegel 8,5 kg) auf 1,00× korrigiert; Masse entfernungsgewichtet auf Strukturträger umgelegt (<code>Δm_shell = 0,00 kg</code>).</div>
+            <div class="fix-item"><strong>2. <code>ELFORM=16 + IHQ=8</code> (0 Hourglass)</strong>Voll integrierte 2×2-Bathe-Dvorkin-Schalen auf Außenhaut/Säulen + strikt dissipatives <code>IHQ=2</code> innen → negatives Hourglass-Pumpen von <code>−1.900 kJ</code> auf <strong>+0,0 kJ</strong> eliminiert.</div>
+            <div class="fix-item"><strong>3. Duktile <code>ELFORM=3</code>-Truss-Welds</strong>Schweißpunkte/Schrauben (<code>PID 701–703</code>) auf <code>*MAT_PLASTIC_KINEMATIC</code> (550 MPa) + Fachwerkstäbe ohne Rotations-FHG + <code>89–116</code> neue <code>PID 708</code>-Nähte.</div>
+            <div class="fix-item"><strong>4. Abgestufte Knautsch- &amp; Sicherheitszellen</strong>Weichere TB32-Front (<code>301/402</code>) + <code>DP600/800</code>-Zelle, <code>ECE R29</code>-LKW-Kabinenringe, 8-Ring-<code>ECE R66</code>-Buskäfig; Rayleigh-Dämpfung von dünnem Stahl entfernt.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PURE-QUAD MESH GALLERY -->
+  <section id="meshes">
+    <div class="sec-head">
+      <div>
+        <h2>3. 100 % Pure-Quad Gitterbilder &amp; Substrukturen (0 Dreiecke)</h2>
+        <p>Vollständig segmentierte 4-Knoten-Vierecknetze aller 5 EN-1317-Fahrzeugklassen (Außenhaut, Verglasung, Säulen, Scheinwerfer, Leiterrahmen, Käfige, Fahrwerk &amp; Ballast). Zum Vergrößern beliebiges Bild anklicken.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="meshFilter">
+      <button type="button" class="f-btn is-active" data-mfilter="ALL">Alle 5 Klassen (18 Bilder)</button>
+      <button type="button" class="f-btn" data-mfilter="TB11">TB11 Corsa B + Kalliauer</button>
+      <button type="button" class="f-btn" data-mfilter="TB32">TB32 BMW E39</button>
+      <button type="button" class="f-btn" data-mfilter="TB42">TB42 Renault Midlum</button>
+      <button type="button" class="f-btn" data-mfilter="TB51">TB51 Volvo B10R-59</button>
+      <button type="button" class="f-btn" data-mfilter="TB81">TB81 MAN TGA 38 t</button>
+    </div>
+
+    <div class="mesh-group" data-mcls="TB11"><div class="mg-head"><h4>TB11 · Opel Corsa B (1998, 900 kg) — Baseline v0026 &amp; Kalliauer-Referenz</h4><p class="mono">3-Türer · 3.741 × 1.608 × 1.420 mm · 100 % Pure Quad (0 Trias) · AISICO #2519 Goldstandard</p></div><div class="mesh-grid"><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_front.webp" alt="TB11 Corsa B v0026 — Vollmodell Front-Links" data-cap="TB11 Corsa B v0026 — Vollmodell Front-Links — Vollständig segmentiertes Pure-Quad-Netz inkl. Verglasung &amp; Spiegel" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB11 Corsa B v0026 — Vollmodell Front-Links</strong><span>Vollständig segmentiertes Pure-Quad-Netz inkl. Verglasung &amp; Spiegel</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_sub.webp" alt="TB11 Corsa B v0026 — Substruktur &amp; Fahrwerk" data-cap="TB11 Corsa B v0026 — Substruktur &amp; Fahrwerk — Bodenblech, Längsträger, MacPherson-VA, Verbundlenker-HA, Innenraum" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB11 Corsa B v0026 — Substruktur &amp; Fahrwerk</strong><span>Bodenblech, Längsträger, MacPherson-VA, Verbundlenker-HA, Innenraum</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_grid.webp" alt="TB11 Corsa B — Reines Quad-Gitter (Isometrie)" data-cap="TB11 Corsa B — Reines Quad-Gitter (Isometrie) — Scharfe Elementkanten ohne ein einziges Dreieckselement" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB11 Corsa B — Reines Quad-Gitter (Isometrie)</strong><span>Scharfe Elementkanten ohne ein einziges Dreieckselement</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_kal_full.webp" alt="Kalliauer-Strukturstudie — Isometrie" data-cap="Kalliauer-Strukturstudie — Isometrie — Methodische Vorlage aus der Bachelorarbeit Kalliauer" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>Kalliauer-Strukturstudie — Isometrie</strong><span>Methodische Vorlage aus der Bachelorarbeit Kalliauer</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_kal_hood.webp" alt="Kalliauer-Strukturstudie — Offene Motorhaube" data-cap="Kalliauer-Strukturstudie — Offene Motorhaube — Motorraum, Längsträger, Federbeindome &amp; Aggregat-Einbaulage" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>Kalliauer-Strukturstudie — Offene Motorhaube</strong><span>Motorraum, Längsträger, Federbeindome &amp; Aggregat-Einbaulage</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB11_kal_sub.webp" alt="Kalliauer-Strukturstudie — Unterbau &amp; Achsen" data-cap="Kalliauer-Strukturstudie — Unterbau &amp; Achsen — Rohbau-Gitterstruktur &amp; Anbindungspunkte" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>Kalliauer-Strukturstudie — Unterbau &amp; Achsen</strong><span>Rohbau-Gitterstruktur &amp; Anbindungspunkte</span></figcaption></figure></div></div><div class="mesh-group" data-mcls="TB32"><div class="mg-head"><h4>TB32 · BMW 525i E39 (2000, 1.500 kg nom.) — v0002</h4><p class="mono">59 Teile · 20.294 Pure Quads (0 Trias) · 22.697 Knoten · 669 Truss-Balken · min_sin = +0,1252 · CGX 1.358 / CGZ 517 mm</p></div><div class="mesh-grid"><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB32_front.webp" alt="TB32 BMW 525i E39 — Front-Links (Pure Quad)" data-cap="TB32 BMW 525i E39 — Front-Links (Pure Quad) — 4-türige Limousine, Nierengrill, Hofmeister-Knick, ELFORM=16-Zelle" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB32 BMW 525i E39 — Front-Links (Pure Quad)</strong><span>4-türige Limousine, Nierengrill, Hofmeister-Knick, ELFORM=16-Zelle</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB32_rear.webp" alt="TB32 BMW 525i E39 — Heck-Rechts (Pure Quad)" data-cap="TB32 BMW 525i E39 — Heck-Rechts (Pure Quad) — Glattes QuadriFlow-Netz mit exakter Y-Symmetrie" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB32 BMW 525i E39 — Heck-Rechts (Pure Quad)</strong><span>Glattes QuadriFlow-Netz mit exakter Y-Symmetrie</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB32_sub.webp" alt="TB32 BMW 525i E39 — Substruktur &amp; M54B25-Antrieb" data-cap="TB32 BMW 525i E39 — Substruktur &amp; M54B25-Antrieb — Alu-Hilfsrahmen, Längs-R6, 70-l-Tank, Heck-Batterie (50:50-Balance)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB32 BMW 525i E39 — Substruktur &amp; M54B25-Antrieb</strong><span>Alu-Hilfsrahmen, Längs-R6, 70-l-Tank, Heck-Batterie (50:50-Balance)</span></figcaption></figure></div></div><div class="mesh-group" data-mcls="TB42"><div class="mg-head"><h4>TB42 · Renault Midlum 220 dCi (10.000 kg nom.) — v0002</h4><p class="mono">57 Teile · 12.862 Pure Quads (0 Trias) · 14.689 Knoten · 624 Truss-Balken · min_sin = +0,1251 · CGX 2.465 / CGZ 1.338 mm</p></div><div class="mesh-grid"><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB42_front.webp" alt="TB42 Renault Midlum — Front-Links (Pure Quad)" data-cap="TB42 Renault Midlum — Front-Links (Pure Quad) — Frontlenker-Kabine (ECE R29 DP600) + strukturierter GFK-Koffer" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB42 Renault Midlum — Front-Links (Pure Quad)</strong><span>Frontlenker-Kabine (ECE R29 DP600) + strukturierter GFK-Koffer</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB42_rear.webp" alt="TB42 Renault Midlum — Heck-Rechts (Pure Quad)" data-cap="TB42 Renault Midlum — Heck-Rechts (Pure Quad) — Zwillingsbereifung HA, Seitenunterfahrschutz &amp; Heckabschluss" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB42 Renault Midlum — Heck-Rechts (Pure Quad)</strong><span>Zwillingsbereifung HA, Seitenunterfahrschutz &amp; Heckabschluss</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB42_sub.webp" alt="TB42 Renault Midlum — S500MC-Leiterrahmen &amp; Ballast" data-cap="TB42 Renault Midlum — S500MC-Leiterrahmen &amp; Ballast — 7-mm-Leiterrahmen, 4.200 kg gesicherter Ballast (CGZ = 1,50 m), 180-l-Tank" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB42 Renault Midlum — S500MC-Leiterrahmen &amp; Ballast</strong><span>7-mm-Leiterrahmen, 4.200 kg gesicherter Ballast (CGZ = 1,50 m), 180-l-Tank</span></figcaption></figure></div></div><div class="mesh-group" data-mcls="TB51"><div class="mg-head"><h4>TB51 · Volvo B10R-59 Linienbus (13.000 kg nom.) — v0002 (ersetzt Setra)</h4><p class="mono">76 Teile · 10.863 Pure Quads (0 Trias) · 12.858 Knoten · 776 Truss-Balken · min_sin = +0,5000 · CGX 3.889 / CGZ 1.300 mm</p></div><div class="mesh-grid"><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB51_front.webp" alt="TB51 Volvo B10R-59 — Front-Links (Pure Quad)" data-cap="TB51 Volvo B10R-59 — Front-Links (Pure Quad) — 12,0 × 2,50 × 3,16 m · Säffle-Alu-Aufbau, O-Grid-Radläufe, 0 Verwölbung!" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB51 Volvo B10R-59 — Front-Links (Pure Quad)</strong><span>12,0 × 2,50 × 3,16 m · Säffle-Alu-Aufbau, O-Grid-Radläufe, 0 Verwölbung!</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB51_rear.webp" alt="TB51 Volvo B10R-59 — Heck-Rechts (Pure Quad)" data-cap="TB51 Volvo B10R-59 — Heck-Rechts (Pure Quad) — 3,45 m Hecküberhang mit liegendem THD101GD-Heckmotor &amp; 2-flügligen Türen" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB51 Volvo B10R-59 — Heck-Rechts (Pure Quad)</strong><span>3,45 m Hecküberhang mit liegendem THD101GD-Heckmotor &amp; 2-flügligen Türen</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB51_sub.webp" alt="TB51 Volvo B10R-59 — 8-Ring-ECE-R66-Käfig &amp; Rahmen" data-cap="TB51 Volvo B10R-59 — 8-Ring-ECE-R66-Käfig &amp; Rahmen — 8 geschlossene DP600-Ringspanten A–H, S500MC-Chassis, 1.220 kg Motor/ZF" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB51 Volvo B10R-59 — 8-Ring-ECE-R66-Käfig &amp; Rahmen</strong><span>8 geschlossene DP600-Ringspanten A–H, S500MC-Chassis, 1.220 kg Motor/ZF</span></figcaption></figure></div></div><div class="mesh-group" data-mcls="TB81"><div class="mg-head"><h4>TB81 · MAN TGA 18.430 + 3-Achs-Auflieger (38.000 kg nom.) — v0002</h4><p class="mono">64 Teile · 12.488 Pure Quads (0 Trias) · 14.420 Knoten · 581 Truss-Balken · min_sin = +0,1250 · 5 Achsen / 12 Räder</p></div><div class="mesh-grid"><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB81_front.webp" alt="TB81 MAN TGA 38 t — Front-Links (Pure Quad)" data-cap="TB81 MAN TGA 38 t — Front-Links (Pure Quad) — XLX-Kabine (ECE R29 DP600) + 13,6-m-Curtainsider (WB 11.274 mm)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB81 MAN TGA 38 t — Front-Links (Pure Quad)</strong><span>XLX-Kabine (ECE R29 DP600) + 13,6-m-Curtainsider (WB 11.274 mm)</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB81_rear.webp" alt="TB81 MAN TGA 38 t — Heck-Rechts (Pure Quad)" data-cap="TB81 MAN TGA 38 t — Heck-Rechts (Pure Quad) — 3 SAF-Tridem-Achsen (385/65 R22.5, 9,0 bar) &amp; Heckportal" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB81 MAN TGA 38 t — Heck-Rechts (Pure Quad)</strong><span>3 SAF-Tridem-Achsen (385/65 R22.5, 9,0 bar) &amp; Heckportal</span></figcaption></figure><figure class="mesh-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/mesh_TB81_sub.webp" alt="TB81 MAN TGA 38 t — S700MC-Rahmen &amp; Königszapfen" data-cap="TB81 MAN TGA 38 t — S700MC-Rahmen &amp; Königszapfen — 2&quot;-Sattelkupplung (H = 1.180 mm), 24.200 kg Ballastblöcke, 600-l-Alutank" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB81 MAN TGA 38 t — S700MC-Rahmen &amp; Königszapfen</strong><span>2&quot;-Sattelkupplung (H = 1.180 mm), 24.200 kg Ballastblöcke, 600-l-Alutank</span></figcaption></figure></div></div>
+  </section>
+
+  <!-- 4. TELEMETRY & RESULTS MATRIX -->
+  <section id="telemetry">
+    <div class="sec-head">
+      <div>
+        <h2>4. Ergebnisse, Solver-Kennwerte &amp; 4-Panel-Dashboards</h2>
+        <p>Alle Werte stammen direkt aus den LS-DYNA-Double-Precision-Läufen (<code>glstat</code>, <code>rwforc</code>, <code>rcforc</code>, <code>d3hsp</code>, 64-Bit-<code>d3plot</code> mit Kabsch-3D-Kinematik &amp; SAE-J211-CFC60-Filterung).</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th><th>Fahrzeug</th><th>Szenario</th><th>Status (vorher)</th>
+            <th style="text-align:right">t_end</th><th style="text-align:right">Zyklen</th>
+            <th style="text-align:right">ER</th><th style="text-align:right">HG_min [kJ]</th>
+            <th style="text-align:right">Erod. (ESG)</th><th style="text-align:right">Gegens. &gt;5 %</th>
+            <th style="text-align:right">F_CFC60</th><th style="text-align:right">Impuls</th>
+            <th>Haupt-Kennwert</th><th>ASI (Kl.)</th><th style="text-align:right">THIV [km/h]</th>
+          </tr>
+        </thead>
+        <tbody><tr><td class="mono"><strong>V1</strong></td><td>TB32 BMW 525i E39</td><td>56 · 90° Vollwand</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(Err 40024)</small></td><td class="mono num">120 ms</td><td class="mono num">100.000</td><td class="mono num">1,0006</td><td class="mono num ok-txt">+0,0</td><td class="mono num">3</td><td class="mono num"><strong>37</strong></td><td class="mono num">734 kN</td><td class="mono num">106,3 %</td><td class="mono">ΔL = 437 mm</td><td class="mono"><span class="tag tag-slate">2,77 (>C)</span></td><td class="mono num">59,2</td></tr><tr><td class="mono"><strong>V1b</strong></td><td>TB32 BMW 525i E39</td><td>64 · 40 % Offset</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(neu)</small></td><td class="mono num">130 ms</td><td class="mono num">108.334</td><td class="mono num">1,0003</td><td class="mono num ok-txt">+0,0</td><td class="mono num">5</td><td class="mono num"><strong>53</strong></td><td class="mono num">1.141 kN</td><td class="mono num">103,7 %</td><td class="mono">ΔL = 553 mm</td><td class="mono"><span class="tag tag-slate">3,12 (>C)</span></td><td class="mono num">66,5</td></tr><tr><td class="mono"><strong>V2</strong></td><td>TB32 BMW 525i E39</td><td>110 · 20° H=0,90 m</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(Err 40024)</small></td><td class="mono num">260 ms</td><td class="mono num">216.667</td><td class="mono num">1,0006</td><td class="mono num ok-txt">+0,0</td><td class="mono num">4</td><td class="mono num"><strong>24</strong></td><td class="mono num">381 kN</td><td class="mono num">115,0 %</td><td class="mono">VI = 0,03 m (VI1)</td><td class="mono"><span class="tag tag-warn">1,40 (B)</span></td><td class="mono num">25,1</td></tr><tr><td class="mono"><strong>V6</strong></td><td>TB32 vs. Meiser Rail 4.0</td><td>110 · 20° S355-Planke</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(neu)</small></td><td class="mono num">400 ms</td><td class="mono num">333.334</td><td class="mono num">1,0018</td><td class="mono num ok-txt">+0,0</td><td class="mono num">1</td><td class="mono num"><strong>85</strong></td><td class="mono num">94 kN</td><td class="mono num">102,9 %</td><td class="mono">D_m = 2.579 mm (~W8)</td><td class="mono"><span class="tag tag-warn">1,35 (B)</span></td><td class="mono num">40,3</td></tr><tr><td class="mono"><strong>V3</strong></td><td>TB42 Renault Midlum 10 t</td><td>70 · 15° H=0,90 m</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(Err 40501)</small></td><td class="mono num">360 ms</td><td class="mono num">300.001</td><td class="mono num">1,0001</td><td class="mono num ok-txt">+0,0</td><td class="mono num">0</td><td class="mono num"><strong>9</strong></td><td class="mono num">581 kN</td><td class="mono num">101,1 %</td><td class="mono">VI = 0,56 m (VI1)</td><td class="mono"><span class="tag tag-ok">0,51 (A)</span></td><td class="mono num">7,7</td></tr><tr><td class="mono"><strong>V4</strong></td><td>TB51 Volvo B10R-59 13 t</td><td>70 · 20° H=1,05 m</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(280 ms OK)</small></td><td class="mono num">560 ms</td><td class="mono num">466.667</td><td class="mono num">0,9991</td><td class="mono num ok-txt">+0,0</td><td class="mono num">0</td><td class="mono num"><strong>0</strong></td><td class="mono num">2.435 kN</td><td class="mono num">107,8 %</td><td class="mono">VI = 0,50 m (VI1)</td><td class="mono"><span class="tag tag-ok">0,88 (A)</span></td><td class="mono num">8,3</td></tr><tr><td class="mono"><strong>V5</strong></td><td>TB81 MAN TGA 38 t</td><td>65 · 20° H=1,20 m</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(Err 40024)</small></td><td class="mono num">420 ms</td><td class="mono num">350.001</td><td class="mono num">0,9998</td><td class="mono num ok-txt">+0,0</td><td class="mono num">2</td><td class="mono num"><strong>6</strong></td><td class="mono num">2.245 kN</td><td class="mono num">43,4 %</td><td class="mono">VI = 0,90 m · Δψ=3,0°</td><td class="mono"><span class="tag tag-ok">0,39 (A)</span></td><td class="mono num">9,7</td></tr><tr class="row-ref"><td class="mono"><strong>TB11</strong></td><td>Opel Corsa B (Baseline)</td><td>100,4 · 20,1° Rail 4.0</td><td><span class="tag tag-ok">NORMAL</span> <small class="muted">(#2519)</small></td><td class="mono num">1.150 ms</td><td class="mono num">—</td><td class="mono num">1,0172</td><td class="mono num ok-txt">+0,6</td><td class="mono num">—</td><td class="mono num">—</td><td class="mono num">—</td><td class="mono num">—</td><td class="mono">D_m = 823,8 mm</td><td class="mono"><span class="tag tag-ok">0,909 (A)</span></td><td class="mono num">23,4</td></tr></tbody>
+      </table>
+    </div>
+
+    <figure class="dash-card" style="margin-top:18px;">
+      <div class="mesh-img-wrap" style="aspect-ratio:16/4.8;">
+        <img class="zoomable" src="media/images/Fleet_Validation_Phase2_Summary.webp" alt="Flottenübersicht Phase 2" data-cap="Phase-2 Flottenübersicht: Globale Energiebilanz ER = 0,999–1,001, Spitzenkräfte & 3D-Drehbewegungen">
+        <span class="zoom-hint">🔍</span>
+      </div>
+      <figcaption><strong>Flotten-Gesamtübersicht (V1–V5)</strong> — Laser-flache Energiebilanz exakt auf der Ideal-Linie <code>ER = 1,00</code> (±5 % CEN/TR 16303 Toleranzband)</figcaption>
+    </figure>
+
+    <div class="dash-grid"><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V6.webp" alt="V6 Dashboard" data-cap="TB32 BMW E39 vs. Meiser Rail 4.0 (400 ms · D_m = 2.579 mm · Impuls 102,9 %)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V6</strong> — TB32 BMW E39 vs. Meiser Rail 4.0 (400 ms · D_m = 2.579 mm · Impuls 102,9 %)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V2.webp" alt="V2 Dashboard" data-cap="TB32 BMW E39 20° starr (260 ms · Doppelimpuls 285 / 381 kN · ASI 1,40)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V2</strong> — TB32 BMW E39 20° starr (260 ms · Doppelimpuls 285 / 381 kN · ASI 1,40)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V1.webp" alt="V1 Dashboard" data-cap="TB32 BMW E39 90° Vollwand (120 ms · Rechteck-Puls 734 kN · ΔL = 437 mm)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V1</strong> — TB32 BMW E39 90° Vollwand (120 ms · Rechteck-Puls 734 kN · ΔL = 437 mm)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V1b.webp" alt="V1b Dashboard" data-cap="TB32 BMW E39 40 % Offset (130 ms · ΔL = 553 mm · ψ = +7,1°)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V1b</strong> — TB32 BMW E39 40 % Offset (130 ms · ΔL = 553 mm · ψ = +7,1°)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V3.webp" alt="V3 Dashboard" data-cap="TB42 Renault Midlum 10 t (360 ms · VA 265 + HA 581 kN · Impuls 101,1 %)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V3</strong> — TB42 Renault Midlum 10 t (360 ms · VA 265 + HA 581 kN · Impuls 101,1 %)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V4.webp" alt="V4 Dashboard" data-cap="TB51 Volvo B10R-59 13 t (560 ms · Heckmotor-Tail-Slap 2.435 kN @ 496 ms!)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V4</strong> — TB51 Volvo B10R-59 13 t (560 ms · Heckmotor-Tail-Slap 2.435 kN @ 496 ms!)</figcaption></figure><figure class="dash-card"><div class="mesh-img-wrap"><img class="zoomable" src="media/images/dash_V5.webp" alt="V5 Dashboard" data-cap="TB81 MAN TGA 38 t (420 ms · Impuls ① VA + ② Königszapfen 2.245 kN)" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>V5</strong> — TB81 MAN TGA 38 t (420 ms · Impuls ① VA + ② Königszapfen 2.245 kN)</figcaption></figure></div>
+
+    <div class="honest-box">
+      <strong>Offene Ingenieur-Beobachtungen (Transparenz für v0003-Feinschliff):</strong>
+      <ul>
+        <li><strong>Exakte <code>d3hsp</code>-Gesamtmasse:</strong> Die Schalenmasse blieb exakt konstant (<code>Δm_shell = 0,00 kg</code>). Durch das Entschlacken der künstlichen <code>MID 21</code>-Schweißpunkt-Balkendichte (<code>20× → 5×</code> Stahl) sank <code>m_d3hsp</code> leicht (<code>TB32: 1.437,6 kg [−4,2 %]</code>, <code>TB42: 9.853,9 kg [−1,5 %]</code>, <code>TB51: 12.770,1 kg [−1,8 %]</code>, <code>TB81: 37.793,0 kg [−0,5 %]</code>). Für finale Zertifizierungsläufe (<code>±2 %</code>) wird die Differenz in <code>PID 901</code> (Ballast) nachgeführt.</li>
+        <li><strong><code>V3</code> TB42 Sonnenblende:</strong> Die leichte Welligkeit über der Windschutzscheibe stammt bereits aus dem Roh-<code>QuadriFlow</code>-Scan bei <code>t = 0 ms</code>, nicht aus dem Crash.</li>
+        <li><strong><code>V4</code> TB51 Volvo B10R:</strong> Die vordere Dach-Notluke kippt authentisch leicht an; vorn links unter dem Stoßfänger löste sich eine schmale untere Rahmenleiste.</li>
+        <li><strong><code>V5</code> TB81 MAN TGA:</strong> Die zwei kleinen Scheinwerfer-Abdeckungen (<code>PID 113/114</code>) lösten sich beim <code>5,5-g</code>-Stoß aus den <code>PID 707</code>-Clips. Impuls ③ (Tridem-Aufliegerheck) tritt erst bei <code>t ≈ 600–750 ms</code> auf.</li>
+        <li><strong><code>V6</code> TB32 vs. Meiser Rail 4.0:</strong> Die 4,0-m-Pfosten-Planke (#2519, TB11-kalibriert) fängt den 1,5-t-BMW ohne Stoßbruch via Pocketing (<code>D_m = 2,58 m</code>) ab; als nächster Schritt folgt <code>V6b</code> mit <strong>2,0-m-Pfostenabstand (N2)</strong> für gleitende Umlenkung.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. VEHICLE SPECS & MATERIALS -->
+  <section id="materials">
+    <div class="sec-head">
+      <div>
+        <h2>5. Fahrzeugdaten, DIN-EN-1317-Energien &amp; Stoffwerte (<code>v0002</code>)</h2>
+        <p>Übersicht der fünf 100-%-Pure-Quad-Modelle inkl. Queranprallenergie <code>E⊥ = ½·m·(v·sin θ)²</code>, Reifendrücken und LS-DYNA-Materialgesetzen.</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Klasse</th><th>Stufe</th><th>Referenzfahrzeug</th><th>Abmessungen L×B×H [m]</th>
+            <th style="text-align:right">Masse nom.</th><th style="text-align:right">Prüfung v · θ</th>
+            <th style="text-align:right">E_ges [kJ]</th><th style="text-align:right">E⊥ [kJ]</th>
+            <th style="text-align:right">Pure Quads</th><th>Haupt-Werkstoffe &amp; Wandstärken</th><th>Reifendruck</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="cls-chip cls-tb11">TB11</span></td><td>N2–H4b</td><td><strong>Opel Corsa B</strong> (1998)</td>
+            <td class="mono">3,74 × 1,61 × 1,42</td><td class="mono num">900 kg</td><td class="mono num">100 · 20°</td>
+            <td class="mono num">347,2</td><td class="mono num"><strong>40,6</strong></td><td class="mono num">v0026</td>
+            <td>DC04 (0,75–0,85 mm), DP600/800 Zelle, 42CrMo4-Scharniere</td><td class="mono">2,2 bar</td>
+          </tr>
+          <tr>
+            <td><span class="cls-chip cls-tb32">TB32</span></td><td>N2</td><td><strong>BMW 525i E39</strong> (2000)</td>
+            <td class="mono">4,78 × 1,80 × 1,44</td><td class="mono num">1.500 kg</td><td class="mono num">110 · 20°</td>
+            <td class="mono num">700,2</td><td class="mono num"><strong>81,9</strong></td><td class="mono num">20.294</td>
+            <td>DC04 Front (0,85–0,90), Al-Hilfsr. 2,3 mm, DP600/800 Zelle 1,8–2,8 mm</td><td class="mono">2,4 bar</td>
+          </tr>
+          <tr>
+            <td><span class="cls-chip cls-tb42">TB42</span></td><td>H1</td><td><strong>Renault Midlum 220 dCi</strong></td>
+            <td class="mono">7,35 × 2,40 × 3,22</td><td class="mono num">10.000 kg</td><td class="mono num">70 · 15°</td>
+            <td class="mono num">1.890,4</td><td class="mono num"><strong>126,6</strong></td><td class="mono num">12.862</td>
+            <td>ECE-R29 DP600 Kabine (2,2–3,2 mm), S500MC-Leiterrahmen 7 mm, GFK-Koffer</td><td class="mono">7,5–8,0 bar</td>
+          </tr>
+          <tr>
+            <td><span class="cls-chip cls-tb51">TB51</span></td><td>H2</td><td><strong>Volvo B10R-59</strong> (12 m Bus)</td>
+            <td class="mono">12,00 × 2,50 × 3,16</td><td class="mono num">13.000 kg</td><td class="mono num">70 · 20°</td>
+            <td class="mono num">2.457,6</td><td class="mono num"><strong>287,5</strong></td><td class="mono num">10.863</td>
+            <td>Säffle Al-Außenhaut 2,0–2,2 mm (1,0×), 8-Ring DP600-Käfig 4,0 mm, S500MC</td><td class="mono">8,5 bar</td>
+          </tr>
+          <tr>
+            <td><span class="cls-chip cls-tb81">TB81</span></td><td>H4b</td><td><strong>MAN TGA 18.430 + Auflieger</strong></td>
+            <td class="mono">16,50 × 2,55 × 3,96</td><td class="mono num">38.000 kg</td><td class="mono num">65 · 20°</td>
+            <td class="mono num">6.192,4</td><td class="mono num"><strong>724,6</strong></td><td class="mono num">12.488</td>
+            <td>XLX DP600 Kabine (2,4–3,6 mm), S700MC-Rahmen, 2"-Königszapfen, PVC-Plane</td><td class="mono">8,5–9,0 bar</td>
+          </tr>
+          <tr class="row-ref">
+            <td><span class="cls-chip" style="background:#334155">RAIL</span></td><td>N1/N2</td><td><strong>Meiser Rail 4.0 (#2519)</strong></td>
+            <td class="mono">64,3 m · H = 0,75 m</td><td class="mono num">4,0 m Feld</td><td class="mono num">real S355</td>
+            <td class="mono num">—</td><td class="mono num">—</td><td class="mono num">15.720</td>
+            <td>W-Planke Profil B t=2,52 mm (R_p=545 MPa), C125-Pfosten t=4,25 mm, A1a-Schotter</td><td class="mono">Rammtiefe 865 mm</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. 1920x1080 SIDE-BY-SIDE PLATES -->
+  <section id="plates">
+    <div class="sec-head">
+      <div>
+        <h2>6. Hochauflösende Vergleichstafeln (<code>1920×1080</code>)</h2>
+        <p>Direkt präsentationsfertige 16:9-Gegenüberstellungen (YouTube-Einzelbilder oben · MeiserFEM Phase 2 inkl. Gegenseite unten).</p>
+      </div>
+    </div>
+    <div class="plate-grid">
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB11_Corsa_vs_YouTube.webp" alt="TB11 Vergleichstafel" data-cap="TB11 Opel Corsa B Baseline (AISICO #2519) vs. DTC / CTS" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB11 · Opel Corsa B Baseline</strong><span>DTC 2001 &amp; CTS vs. AISICO #2519</span></figcaption></figure>
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB32_NCAP_vs_YouTube.webp" alt="TB32 NCAP Tafel" data-cap="TB32 BMW 525i E39 Frontal (V1) & 40 % Offset (V1b) vs. Euro NCAP 1998 & v0001" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB32 · Euro NCAP 1998 (V1 &amp; V1b)</strong><span>Inkl. direktem Vorher/Nachher v0001 vs. v0002</span></figcaption></figure>
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB32_EN1317_vs_YouTube.webp" alt="TB32 EN1317 Tafel" data-cap="TB32 BMW 525i E39 (V2 starr & V6 reale Meiser Rail 4.0) vs. CTS BMW E34" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB32 · EN 1317-2 (V2 &amp; V6 Rail 4.0)</strong><span>CTS BMW E34 vs. starr &amp; reale S355-Planke</span></figcaption></figure>
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB42_Midlum_vs_YouTube.webp" alt="TB42 Tafel" data-cap="TB42 Renault Midlum 10 t (V3, 360 ms) vs. CTS Renault Premium & Margaritelli H1" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB42 · Renault Midlum 10 t (V3)</strong><span>CTS W4/VI4 vs. 360 ms (0 Erod., −92,4 %)</span></figcaption></figure>
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB51_VolvoB10R_vs_YouTube.webp" alt="TB51 Tafel" data-cap="TB51 Volvo B10R-59 13 t (V4, 560 ms Tail-Slap) vs. Metalesa H2 & CTS MAN-Bus" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB51 · Volvo B10R-59 13 t (V4)</strong><span>CIDAUT H2 vs. 560 ms Tail-Slap (0 Defekte!)</span></figcaption></figure>
+      <figure class="mesh-card"><div class="mesh-img-wrap" style="aspect-ratio:16/9;"><img class="zoomable" src="media/images/CMP_TB81_MANTGA_vs_YouTube.webp" alt="TB81 Tafel" data-cap="TB81 MAN TGA 38 t (V5, 420 ms) vs. Musilli H120SC (AISICO #2054) & CTS Stralis" loading="lazy"><span class="zoom-hint">🔍</span></div><figcaption><strong>TB81 · MAN TGA 38 t (V5)</strong><span>AISICO #2054 vs. 420 ms (−98,8 % Gegenseite)</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 7. SEARCHABLE YOUTUBE REFERENCE CATALOG -->
+  <section id="catalog">
+    <div class="sec-head">
+      <div>
+        <h2>7. Verifizierter Crashtest-Referenzkatalog (30 Quellen)</h2>
+        <p>Vollständige Sammlung aller recherchierten und oEmbed-geprüften YouTube-Crashtests, Norm-Prüfungen (<code>DIN EN 1317-2</code>, <code>Euro NCAP</code>, <code>IIHS</code>, <code>ECE R29</code>, <code>ECE R66</code>) und Prüfinstitutsberichte.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar" id="catFilter">
+      <button type="button" class="f-btn is-active" data-cfilter="ALL">Alle (30)</button>
+      <button type="button" class="f-btn" data-cfilter="TB11">TB11</button>
+      <button type="button" class="f-btn" data-cfilter="TB32">TB32</button>
+      <button type="button" class="f-btn" data-cfilter="TB42">TB42</button>
+      <button type="button" class="f-btn" data-cfilter="TB51">TB51</button>
+      <button type="button" class="f-btn" data-cfilter="TB81">TB81</button>
+      <input type="search" id="catSearch" class="search-input" placeholder="Suche nach Fahrzeug, Kanal, Norm…">
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="catTable">
+        <thead>
+          <tr><th style="text-align:right">#</th><th>Klasse</th><th>Testtyp / Norm</th><th>Quelle / Kanal</th><th>Video / Bericht</th><th>Validierungs-Relevanz</th></tr>
+        </thead>
+        <tbody><tr data-ccls="TB11"><td class="mono num">1</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>Euro NCAP 1997 (64 km/h 40 % ODB + 50 km/h Seite)</td><td>Euro NCAP (offiziell)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=dmvBQOuSZiw" target="_blank" rel="noopener">Euro NCAP | Opel/Vauxhall Corsa | 1997 | Crash test ↗</a></td><td class="cat-note">Offizieller 2-Sterne-Test des Opel Corsa B: dokumentiert Knautschzone vorn, Haubenfaltung, A-Säulen-Verschiebung und Türscharnierverhalten.</td></tr><tr data-ccls="TB11"><td class="mono num">2</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>Schräganprall Schutzplanke (~100 km/h)</td><td>AXA / DTC (2001)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=PuzE9LbczC0" target="_blank" rel="noopener">Opel Corsa B schräg gegen Leitplanke ↗</a></td><td class="cat-note">Direkter Benchmark für unseren Corsa B: Vorderecke staucht ein, Haube faltet sich auf, Türen bleiben geschlossen an der A-Säule, sauberes Entlanggleiten.</td></tr><tr data-ccls="TB11"><td class="mono num">3</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>DIN EN 1317-2 TB11 (100 km/h, 20°, 900 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=AdnoVacLld8" target="_blank" rel="noopener">Peugeot 106 vs. Stahlschutzplanke, TB 11 (Lauf A) ↗</a></td><td class="cat-note">Akkreditierter TB11-Prüfstandslauf: Kotflügelbeulen (0,85 mm DC04), moderates Hauben-Tenting, kein Radabriss.</td></tr><tr data-ccls="TB11"><td class="mono num">4</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>DIN EN 1317-2 TB11 (100 km/h, 20°, 900 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=aRf0IsLCmWU" target="_blank" rel="noopener">Peugeot 106 vs. Stahlschutzplanke, TB 11 (Lauf B) ↗</a></td><td class="cat-note">Zweiter TB11-Lauf mit klarem Fokus auf Roll-/Gierstabilität und dynamische Durchbiegung D_m.</td></tr><tr data-ccls="TB11"><td class="mono num">5</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>DIN EN 1317-2 TB11 (100 km/h, 20°, 900 kg)</td><td>Metalesa Seguridad Vial</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=Z2f8hB84a80" target="_blank" rel="noopener">META13® Crash Test TB11 ↗</a></td><td class="cat-note">Vollmaßstäblicher TB11-Anprall gegen Stahlschutzsystem mit Zeitlupenperspektive.</td></tr><tr data-ccls="TB11"><td class="mono num">6</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>DIN EN 1317-4 TT 5.1.80 (80 km/h, 900 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=Yo62tD0RpkE" target="_blank" rel="noopener">Peugeot 106 vs. Stahlschutzplanke, TT5.1.80 ↗</a></td><td class="cat-note">Endkonstruktion/Übergang mit 900-kg-Kleinwagen: axiale Faltung der vorderen Längsträger ohne A-Säulen-Kollaps.</td></tr><tr data-ccls="TB11"><td class="mono num">7</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>90° Betonwand (50 / 100 / 150 / 160 km/h)</td><td>Ctrl+Crash / AUTO-FC</td><td class="cat-link"><a href="https://www.youtube.com/shorts/oYfYa0gz0QU" target="_blank" rel="noopener">Opel Corsa 50/100/150 km/h ↗</a> · <a href="https://www.youtube.com/shorts/DmgD1uwWx1U" target="_blank" rel="noopener">Opel Corsa 160 km/h ↗</a></td><td class="cat-note">Quadratische v²-Eskalation der Frontstauchung (0,68–0,75 m bei 160 km/h) und starkes Heck-Aufbäumen (~1,0 m).</td></tr><tr data-ccls="TB11"><td class="mono num">8</td><td><span class="cls-chip cls-tb11">TB11</span></td><td>DIN EN 1317 Kompilation</td><td>BASt-Archiv</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=FSLQT0nejmA" target="_blank" rel="noopener">BASt Railguard Crashtest Compilation ↗</a></td><td class="cat-note">Vergleichende Übersicht verschiedener EN-1317-Anprallprüfungen (PKW bis Schwerverkehr) an Stahlschutzplanken.</td></tr><tr data-ccls="TB32"><td class="mono num">9</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>Euro NCAP 1998 (64 km/h ODB + 50 km/h Seite)</td><td>Euro NCAP (offiziell)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=YVXn7mCjHM8" target="_blank" rel="noopener">Euro NCAP | BMW 5 Series | 1998 | Crash test ↗</a></td><td class="cat-note">Offizieller 4-Sterne-Test des BMW 5er E39: zeigt überarbeitete Fußraum-Schweißpunkte, steife Fahrgastzelle, saubere Motorhaubenfaltung und geringe A-Säulen-Verformung.</td></tr><tr data-ccls="TB32"><td class="mono num">10</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>Euro NCAP 1998 (Archiv-Perspektiven)</td><td>RACEPORT Center</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=VZMn3hsAlLY" target="_blank" rel="noopener">EuroNCAP BMW 5 Series 1998 E39 Crash Test ↗</a></td><td class="cat-note">Zusätzliche Außen-/Innenansichten der E39-Verformung bei 64 km/h 40-%-Offset und 50 km/h Seitenaufprall.</td></tr><tr data-ccls="TB32"><td class="mono num">11</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>IIHS Moderate Overlap (64 km/h, 40 % ODB)</td><td>IIHS (offizieller Bericht)</td><td class="cat-link"><a href="https://www.iihs.org/ratings/vehicle/bmw/5-series-4-door-sedan/1998" target="_blank" rel="noopener">IIHS Rating: 1998 BMW 5 Series 4-Door Sedan ↗</a></td><td class="cat-note">Strukturbewertung „Good“ für den nordamerikanischen E39 (540i/528i) inkl. Messwerten zu Fußraum-, Lenksäulen- und Türrahmen-Intrusionen.</td></tr><tr data-ccls="TB32"><td class="mono num">12</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>DIN EN 1317-2 TB32 (110 km/h, 20°, 1.500 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=fEbisfCCZcU" target="_blank" rel="noopener">Crash test BMW E34 vs. Stahlschutzplanke, TB 32 ↗</a></td><td class="cat-note">Akkreditierter TB32-Stahlschutzplanken-Test mit 1,5-t-BMW-Limousine (unmittelbarer E39-Vorgänger mit nahezu identischem Hinterradantriebs-Layout und Längs-R6).</td></tr><tr data-ccls="TB32"><td class="mono num">13</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>DIN EN 1317-2 TB32 (zweiter Lauf)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=6iRnWrZ_juU" target="_blank" rel="noopener">BMW E34 vs. Stahlschutzplanke, TB 32 (Alt.-Aufnahme) ↗</a></td><td class="cat-note">Zeigt plastische Gelenkbildung über mehrere Pfosten, kontrollierte Zugband-Tasche und flachen Ausfahrwinkel.</td></tr><tr data-ccls="TB32"><td class="mono num">14</td><td><span class="cls-chip cls-tb32">TB32</span></td><td>DIN EN 1317-7 TT 6.2.80 (80 km/h)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=ebIyDTNJk78" target="_blank" rel="noopener">BMW E36 vs. Stahlschutzplanke, TT6.2.80 ↗</a></td><td class="cat-note">Schräganprall gegen Anfangs-/Übergangskonstruktion: belegt Bedeutung starrer Zugband-Endverankerungen.</td></tr><tr data-ccls="TB42"><td class="mono num">15</td><td><span class="cls-chip cls-tb42">TB42</span></td><td>DIN EN 1317-4 TB42 (70 km/h, 15°, 10.000 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=b_SbVKGi6IM" target="_blank" rel="noopener">Crash test Lkw Renault Premium vs. Stahlschutzplanke, TB42 ↗</a></td><td class="cat-note">Offizieller CTS-Prüfstandslauf (W4, VI4) mit Renault-Verteiler-LKW: direkt vergleichbare Frontlenker-Kabine, S500MC-Leiterrahmen und Kofferaufbau wie beim Midlum 220 dCi.</td></tr><tr data-ccls="TB42"><td class="mono num">16</td><td><span class="cls-chip cls-tb42">TB42</span></td><td>DIN EN 1317-2 TB42 / H1 (70 km/h, 15°, 10.000 kg)</td><td>Margaritelli Road Safety</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=3xHdFwS2Sl0" target="_blank" rel="noopener">Barriera stradale H1 bordo laterale - crash test TB42 ↗</a></td><td class="cat-note">Klassischer H1-Randbereichs-Crashtest (10-t-LKW): zeigt Koffer-Überhang über die Schutzplanke (VI-Messung) und Wankbewegung des Schwerpunkts (CGZ ≈ 1,34–1,50 m).</td></tr><tr data-ccls="TB42"><td class="mono num">17</td><td><span class="cls-chip cls-tb42">TB42</span></td><td>ECE R29 Kabinenfestigkeit (Pendel &amp; Dachdruck)</td><td>Spartan Chassis</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=xOhOUgKDEvI" target="_blank" rel="noopener">ECE R29 Load Test ↗</a></td><td class="cat-note">Demonstriert Frontpendel (Test A, 55 kJ), A-Säulen-Pendel (Test B) und 180°-Dachdruck (Test C) zur Sicherung des Fahrer-Überlebensraums.</td></tr><tr data-ccls="TB42"><td class="mono num">18</td><td><span class="cls-chip cls-tb42">TB42</span></td><td>LKW-Sicherheitstests (Hersteller-Übersicht)</td><td>KondorCars</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=C4-6XYjEoeo" target="_blank" rel="noopener">Truck safety Tests DAF, MAN, Mercedes, Volvo, Renault, SCANIA ↗</a></td><td class="cat-note">Werks-Pendel- und Barrierentests europäischer Frontlenker-Fahrerhäuser (inkl. Renault &amp; MAN).</td></tr><tr data-ccls="TB51"><td class="mono num">19</td><td><span class="cls-chip cls-tb51">TB51</span></td><td>DIN V ENV 1317-4 TB51 (70 km/h, 20°, 13.000 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=XVuatoG26rI" target="_blank" rel="noopener">Crash test MAN Niederflurbus vs. Übergangskonstruktion, TB 51 ↗</a></td><td class="cat-note">Akkreditierter H2/W2-Test eines 13-t-Busses: zeigt Frontecken-Deformation, hohes Wankmoment und gewaltigen Heckmotor-Sekundärschlag!</td></tr><tr data-ccls="TB51"><td class="mono num">20</td><td><span class="cls-chip cls-tb51">TB51</span></td><td>DIN EN 1317-2 TB51 / H2 (70 km/h, 20°, 13.000 kg)</td><td>Metalesa Seguridad Vial</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=60R0CCjhkQk" target="_blank" rel="noopener">META13® Crash Test TB51 ↗</a></td><td class="cat-note">Vollmaßstäblicher TB51-Anprall an H2-Stahlschutzplanke mit klarer Sicht auf Säulen A–H und Panorama-Verglasung.</td></tr><tr data-ccls="TB51"><td class="mono num">21</td><td><span class="cls-chip cls-tb51">TB51</span></td><td>DIN EN 1317-2 TB51 / H2 (70 km/h, 20°, 13.000 kg)</td><td>Stavby OMO</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=gVvsKZzsFYk" target="_blank" rel="noopener">Bariérová zkouška svodidel OMO MS4-1/H2, TB51 ↗</a></td><td class="cat-note">H2-Stahl-Schutzplankensystem unter 287,5 kJ Querenergie: gut sichtbares Kletter-/Wankverhalten eines langen 12-m-Busses.</td></tr><tr data-ccls="TB51"><td class="mono num">22</td><td><span class="cls-chip cls-tb51">TB51</span></td><td>UN ECE R66.01 Rollover (Lauf 1)</td><td>xlsponthu</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=K9o5b-8RHh8" target="_blank" rel="noopener">Bus roll-over test ECE R66.01 (1) ↗</a></td><td class="cat-note">Physischer Kippbühnen-Falltest (800 mm Fallgrube): validiert plastische Gelenke an den oberen/unteren Fenstersäulen (Ringspanten wie in unserem Volvo-B10R-8-Bügel-Käfig).</td></tr><tr data-ccls="TB51"><td class="mono num">23</td><td><span class="cls-chip cls-tb51">TB51</span></td><td>UN ECE R66.01 Rollover (Lauf 2)</td><td>xlsponthu</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=KYm-L5i8_5o" target="_blank" rel="noopener">Bus roll-over test ECE R66.01 (2) ↗</a></td><td class="cat-note">Zweiter ECE-R66-Kipptest mit Blick auf den Residual Space (Überlebensraum) im Fahrgastraum und das Bruchverhalten der geklebten Seitenscheiben.</td></tr><tr data-ccls="TB81"><td class="mono num">24</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>DIN EN 1317-2 TB81 / H4b (65 km/h, 20°, 38.000 kg)</td><td>crashtest-service.com (CTS)</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=SmNQJKqX4co" target="_blank" rel="noopener">Crash test Iveco Stralis vs. Stahlschutzplanke, TB 81 ↗</a></td><td class="cat-note">Akkreditierter H4b-Full-Scale-Stahlschutzplanken-Test eines 38-t-Sattelzugs (exakt gleiche 4×2-Zugmaschine + 3-Achs-Auflieger-Konfiguration wie unser TB81 MAN TGA!).</td></tr><tr data-ccls="TB81"><td class="mono num">25</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>DIN EN 1317-2 TB81 / H4b-W2 (Betonschutzwand)</td><td>PREFABBRICATI MUSILLI</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=AU9eWANtEuw" target="_blank" rel="noopener">Crash Test TB81 barriera H120SC H4b-W2 ↗</a></td><td class="cat-note">Sehr steife 1,20-m-H4b-Wand (geringer Wirkungsbereich W2): zeigt enormes Aufsteigen der Zugmaschine und starkes Knicken am Königszapfen.</td></tr><tr data-ccls="TB81"><td class="mono num">26</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>DIN EN 1317-2 TB81 / H4b-W5 (Beton mobil/Halbstarr)</td><td>PREFABBRICATI MUSILLI</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=Hj_QbqhIMJc" target="_blank" rel="noopener">Crash Test TB81 barriera H120FAST classe H4b W5 ↗</a></td><td class="cat-note">Nachgiebigere H4b-W5-Barriere: gut erkennbare Querverschiebung der Elemente beim Sattelkupplungs- und Tridem-Schlag.</td></tr><tr data-ccls="TB81"><td class="mono num">27</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>DIN EN 1317-2 TB81 / H4b-W4 (Stahl deformierbar)</td><td>Proinvest Group</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=zrSVRx347ro" target="_blank" rel="noopener">Teste de impact H4bW4 - Sistem parapet deformabil ↗</a></td><td class="cat-note">Deformierbares H4b-Stahlsystem (W4): zeigt lange Zugband-Verformungswelle über &gt; 35 m Schutzplankenlänge.</td></tr><tr data-ccls="TB81"><td class="mono num">28</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>ANSYS LS-DYNA TB81 FEM (Simulation)</td><td>SVS FEM</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=ZQWY3RJiIXU" target="_blank" rel="noopener">TB81 curb test | ANSYS LS-DYNA ↗</a></td><td class="cat-note">Direkte LS-DYNA-Referenzsimulation eines 5-Achs-TB81-Sattelzugs (Vergleich von Rad-/Achskinematik, Königszapfen-Gelenk und Wankwinkel).</td></tr><tr data-ccls="TB81"><td class="mono num">29</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>Realunfall Autobahn (Feldvergleich)</td><td>YouTube-Archiv</td><td class="cat-link"><a href="https://www.youtube.com/watch?v=BSYOTEKkjxg" target="_blank" rel="noopener">Autotransporter schleudert in Leitplanke (Hof A9) ↗</a></td><td class="cat-note">Realer Schwerlast-Anprall: zeigt Grenzen normaler N2/H1-Schutzplanken gegenüber 38–40-t-Lastzügen.</td></tr><tr data-ccls="TB81"><td class="mono num">30</td><td><span class="cls-chip cls-tb81">TB81</span></td><td>Prüfinstituts- &amp; Behörden-Doku</td><td>DTC / BASt</td><td class="cat-link"><a href="https://www.dtc-ag.ch/en/professional-services/passive-safety/complete-vehicle-crash-test/vehicle-restraint-system" target="_blank" rel="noopener">DTC Vehicle Restraint Systems ↗</a> · <a href="https://www.bast.de/DE/Themen/Energie/HF_6/Massnahmen/lang-lkw/v-lang-lkw-abschluss.pdf?__blob=publicationFile&amp;v=1" target="_blank" rel="noopener">BASt Abschlussbericht (PDF) ↗</a></td><td class="cat-note">Offizielle schweizerische &amp; deutsche Fachdokumentation zu H4b/TB81-Anprallprüfungen und Fahrdynamik schwerer Sattelzüge.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- FULLSCREEN LIGHTBOX -->
+<div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-label="Bildansicht">
+  <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="Schließen">✕</button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Vorheriges Bild">‹</button>
+  <img id="lbImg" src="" alt="">
+  <div class="lb-cap" id="lbCap"></div>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Nächstes Bild">›</button>
+</div>
+
+<footer>
+  <div class="foot-inner">
+    <div><strong>MeiserFEM · DIN EN 1317 Validierungs-Showcase (Phase 2 · <code>v0002</code>)</strong> — ANSYS LS-DYNA R14.1.1 SMP DP · Blender 5.0 Pure-Quad · Stand 08.12.2026</div>
+    <div>Siehe auch: <a href="https://frankurueckert.github.io/MeiserFEM-Crash-Movies/" target="_blank" rel="noopener">MeiserFEM Corsa HD-Crash-Movies ↗</a> · <a href="https://github.com/FrankURueckert/MeiserFEM-EN1317-Validation" target="_blank" rel="noopener">GitHub Repository ↗</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // 1. Crash class filter
+  document.querySelectorAll('#crashFilter .f-btn[data-filter]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#crashFilter .f-btn[data-filter]').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.crash-card').forEach(c => {
+        c.classList.toggle('is-hidden', f !== 'ALL' && c.dataset.cls !== f);
+      });
+    });
+  });
+
+  // Global Play/Pause toggle
+  let paused = false;
+  const tBtn = document.getElementById('toggleAllVids');
+  tBtn.addEventListener('click', () => {
+    paused = !paused;
+    document.querySelectorAll('video.fem-video').forEach(v => paused ? v.pause() : v.play().catch(() => {}));
+    tBtn.textContent = paused ? '▶ Alle Animationen starten' : '⏸ Alle Animationen pausieren';
+  });
+
+  // 2. Per-card FEM media tabs
+  document.querySelectorAll('.crash-card').forEach(card => {
+    card.querySelectorAll('.m-tab').forEach(tb => {
+      tb.addEventListener('click', () => {
+        card.querySelectorAll('.m-tab').forEach(x => x.classList.remove('is-active'));
+        card.querySelectorAll('.m-pane').forEach(x => x.classList.remove('is-active'));
+        tb.classList.add('is-active');
+        const pane = document.getElementById(tb.dataset.target);
+        if (pane) {
+          pane.classList.add('is-active');
+          const v = pane.querySelector('video');
+          if (v && !paused) v.play().catch(() => {});
+        }
+      });
+    });
+    // Playback speed buttons
+    card.querySelectorAll('.spd-btn').forEach(sb => {
+      sb.addEventListener('click', () => {
+        card.querySelectorAll('.spd-btn').forEach(x => x.classList.remove('is-active'));
+        sb.classList.add('is-active');
+        const r = parseFloat(sb.dataset.rate);
+        card.querySelectorAll('video.fem-video').forEach(v => v.playbackRate = r);
+      });
+    });
+  });
+
+  // 3. YouTube click-to-load privacy facade + multi-video switcher
+  function mountYtIframe(el) {
+    const vid = el.dataset.vid;
+    const ttl = el.dataset.title || 'YouTube Crash Test';
+    el.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0" title="${ttl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  document.querySelectorAll('.yt-facade').forEach(el => {
+    el.addEventListener('click', () => { if (!el.querySelector('iframe')) mountYtIframe(el); });
+  });
+  document.querySelectorAll('.yt-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      const cid = p.dataset.card;
+      p.parentElement.querySelectorAll('.yt-pill').forEach(x => x.classList.remove('is-active'));
+      p.classList.add('is-active');
+      const fac = document.getElementById(cid + '-yt');
+      const ext = document.getElementById(cid + '-ytext');
+      const vid = p.dataset.vid;
+      if (ext) ext.href = 'https://www.youtube.com/watch?v=' + vid;
+      const wasPlaying = !!fac.querySelector('iframe');
+      fac.dataset.vid = vid;
+      fac.dataset.title = p.dataset.title;
+      if (wasPlaying) {
+        mountYtIframe(fac);
+      } else {
+        fac.innerHTML = `<img src="${p.dataset.thumb}" alt="${p.dataset.title}"><div class="yt-overlay"><button type="button" class="yt-play" aria-label="Abspielen"><svg viewBox="0 0 68 48" width="64" height="45"><path d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#e62117"/><path d="M45 24 27 14v20" fill="#fff"/></svg></button><span class="yt-cap">${p.dataset.ch} · Klicken zum Laden (youtube-nocookie)</span></div>`;
+      }
+    });
+  });
+
+  // 4. Draggable Before/After Slider
+  const baData = [{"id": "V1", "lbl": "V1 · BMW E39 90° Wand", "p1": "media/images/p1_V1_34_end.webp", "p2": "media/images/p2_V1_34_end.webp", "meta": "Phase 1 (v0001): Err 40024 @ 107 ms · ΔL = 345 mm · F60 = 1.187 kN · HG = −210 kJ · Heck stark zerknittert  →  Phase 2 (v0002): NORMAL 120 ms · ΔL = 437 mm (+27 %) · F60 = 734 kN · HG_min = 0,0 kJ · Kabine & Heck glatt!"}, {"id": "V2", "lbl": "V2 · BMW E39 20° (3/4)", "p1": "media/images/p1_V2_34_end.webp", "p2": "media/images/p2_V2_34_end.webp", "meta": "Phase 1: Err 40024 @ 126 ms · 567 Gegenseiten-Quads >5 % · HG = −190 kJ  →  Phase 2: NORMAL 260 ms · nur 24 Gegenseiten-Quads (−95,8 %!) · ER = 1,0006 · ASI = 1,40 (B)!"}, {"id": "V2t", "lbl": "V2 · BMW E39 (Draufsicht)", "p1": "media/images/p1_V2_top_end.webp", "p2": "media/images/p2_V2_top_end.webp", "meta": "Draufsicht-Vergleich: In v0002 volle 260-ms-Umlenkung (ψ = +21,0°, Ausfahrt +3,5° frei) bei makellos glatter linker Fahrzeugseite (+Y)!"}, {"id": "V3", "lbl": "V3 · Midlum 10 t (H1)", "p1": "media/images/p1_V3_34_end.webp", "p2": "media/images/p2_V3_34_end.webp", "meta": "Phase 1: Err 40501 @ 110 ms · Dach 17,73× Stahl! · HG = −900 kJ · 118 Gegenseiten-Quads  →  Phase 2: NORMAL 360 ms · Dach 1,00× Stahl · 0 Erodierte · nur 9 Gegenseiten-Quads (−92,4 %!)"}, {"id": "V4", "lbl": "V4 · Volvo B10R 13 t (H2)", "p1": "media/images/p1_V4_34_end.webp", "p2": "media/images/p2_V4_34_end.webp", "meta": "Phase 1: 280 ms · 8,5-kg-Spiegel zerstörte linke A-Säule (71 Gegenseiten-Quads)  →  Phase 2: NORMAL 560 ms inkl. Heckmotor-Tail-Slap (2.435 kN) · 0 Gegenseiten-Quads (−100 %!) · 0 Erodierte!"}, {"id": "V5", "lbl": "V5 · MAN TGA 38 t (H4b)", "p1": "media/images/p1_V5_34_end.webp", "p2": "media/images/p2_V5_34_end.webp", "meta": "Phase 1: Err 40024 @ 210 ms · HG = −1.900 kJ · 521 Gegenseiten-Quads (> Stoßseite!)  →  Phase 2: NORMAL 420 ms · ER = 0,9998 · HG_min = 0,0 kJ · nur 6 Gegenseiten-Quads (−98,8 %!)"}];
+  const baStage = document.getElementById('baStage');
+  const baAfterWrap = document.getElementById('baAfterWrap');
+  const baHandle = document.getElementById('baHandle');
+  const baBefore = document.getElementById('baBefore');
+  const baAfter = document.getElementById('baAfter');
+  const baMeta = document.getElementById('baMeta');
+  function setSplit(pct) {
+    pct = Math.max(2, Math.min(98, pct));
+    baAfterWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
+    baHandle.style.left = pct + '%';
+  }
+  let dragging = false;
+  function updateFromEvent(e) {
+    const rect = baStage.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    setSplit((x / rect.width) * 100);
+  }
+  baStage.addEventListener('pointerdown', e => { dragging = true; baStage.setPointerCapture(e.pointerId); updateFromEvent(e); });
+  baStage.addEventListener('pointermove', e => { if (dragging) updateFromEvent(e); });
+  baStage.addEventListener('pointerup', () => dragging = false);
+  document.querySelectorAll('#baTabs .ba-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#baTabs .ba-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const d = baData[parseInt(btn.dataset.idx, 10)];
+      baBefore.src = d.p1; baAfter.src = d.p2; baMeta.textContent = d.meta;
+      setSplit(50);
+    });
+  });
+
+  // 5. Mesh gallery filter
+  document.querySelectorAll('#meshFilter .f-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#meshFilter .f-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      const f = btn.dataset.mfilter;
+      document.querySelectorAll('.mesh-group').forEach(g => {
+        g.classList.toggle('is-hidden', f !== 'ALL' && g.dataset.mcls !== f);
+      });
+    });
+  });
+
+  // 6. YouTube catalog filter + search
+  let catCls = 'ALL';
+  const catSearch = document.getElementById('catSearch');
+  function filterCatalog() {
+    const q = (catSearch.value || '').trim().toLowerCase();
+    document.querySelectorAll('#catTable tbody tr').forEach(tr => {
+      const okC = catCls === 'ALL' || tr.dataset.ccls === catCls;
+      const okQ = !q || tr.textContent.toLowerCase().includes(q);
+      tr.style.display = (okC && okQ) ? '' : 'none';
+    });
+  }
+  document.querySelectorAll('#catFilter .f-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#catFilter .f-btn').forEach(b => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+      catCls = btn.dataset.cfilter;
+      filterCatalog();
+    });
+  });
+  catSearch.addEventListener('input', filterCatalog);
+
+  // 7. Fullscreen Lightbox with keyboard navigation
+  const lb = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCap = document.getElementById('lbCap');
+  const zoomImgs = Array.from(document.querySelectorAll('img.zoomable'));
+  let lbIdx = 0;
+  function openLb(idx) {
+    lbIdx = (idx + zoomImgs.length) % zoomImgs.length;
+    const im = zoomImgs[lbIdx];
+    lbImg.src = im.src;
+    lbCap.textContent = im.dataset.cap || im.alt || '';
+    lb.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLb() { lb.classList.remove('is-open'); document.body.style.overflow = ''; }
+  zoomImgs.forEach((im, i) => im.addEventListener('click', () => openLb(i)));
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  document.getElementById('lbPrev').addEventListener('click', () => openLb(lbIdx - 1));
+  document.getElementById('lbNext').addEventListener('click', () => openLb(lbIdx + 1));
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+    if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+  });
+})();
+</script>
+</body>
+</html>
